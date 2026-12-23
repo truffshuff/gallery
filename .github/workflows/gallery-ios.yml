@@ -28,49 +28,6 @@ permissions: {}
 
 jobs:
   screens:
-        description: 'Screen tests too (up to two hours on a runner); off to run the core tests alone, as to look for flaky ones'
-        type: boolean
-        default: true
-  pull_request:
-    paths:
-      - 'gallery-ios/**'
-      - 'gallery-android/fixtures/**'
-      - 'mobile/test/**'
-      - 'gallery-android/tools/brand-i18n.sh'
-      - 'open-api/**'
-      - 'i18n/**'
-      - 'branding/**'
-      - 'mobile/lib/constants/locales.dart'
-      - '.github/workflows/gallery-ios.yml'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions: {}
-
-jobs:
-  probe:
-    runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [macos-26, xcode-27] } }
-    timeout-minutes: 30
-    defaults: { run: { working-directory: ./probe } }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - run: |
-          v=${{ matrix.os == 'macos-26' && '26' || '27' }}
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_$v*.app | sort -V | tail -1)/Contents/Developer"
-          xcodebuild -version; xcrun simctl list runtimes iOS
-          brew install xcodegen; xcodegen -q
-          rt=$(xcrun simctl list runtimes iOS | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-$v-[0-9]+" | sort -V | tail -1)
-          id=$(xcrun simctl create probe com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$rt")
-          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b >/dev/null
-          xcrun simctl spawn "$id" defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false
-          set -o pipefail
-          xcodebuild test -project Probe.xcodeproj -scheme Probe -destination "platform=iOS Simulator,id=$id" 2>&1 | grep -E "PROBE|error:|Test Case|TEST"
-
-  screens:
     runs-on: xcode-27
     timeout-minutes: 90
     permissions:
