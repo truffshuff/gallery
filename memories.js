@@ -1,6 +1,6 @@
 {
   const SECS = 5;
-  const SET = { trip: { n: 'Iceland in June', s: '6 days, 214 photos', p: ['p1035', 'p883', 'p512', 'p929', 'p903', 'p1039'], c: ['the loud one', 'so still', 'warm, somehow', 'fog again', '2 a.m.', 'worth the walk'] }, dog: { n: 'Biscuit through the years', s: '2019 to 2026', p: ['p1062', 'p1025', 'p237', 'p659', 'p169'], c: ['not a morning dog', 'forest burrito', 'first week home', 'cousin Rolf', 'found something'] } };
+  const SET = DJ.MEM;
   const img = (k, x = '') => `<img src="${P(k)}" alt="" ${x}>`;
   const tile = (k, r, i, extra = '') => `<div class="t zoom" style="left:calc(${r[0] * 100}% + 2px);top:calc(${r[1] * 100}% + 2px);width:calc(${r[2] * 100}% - 4px);height:calc(${r[3] * 100}% - 4px);--dl:${i * .16}s;--fx:${i % 2 ? 40 : -40}px;--fy:${i % 3 ? 30 : -30}px;--x0:0%;--y0:1%;--x1:${i % 2 ? 2 : -2}%;--y1:-1%;${extra}">${img(k)}</div>`;
   const title = (m) => `<div style="position:absolute;inset:0;background:linear-gradient(#0000 45%,#000b)"></div><div class="big" style="bottom:110px;font-size:46px">${m.n}<div style="font-size:17px;font-weight:600;letter-spacing:0;margin-top:12px">${m.s}</div></div>`;
@@ -110,16 +110,20 @@
 
   const mount = (dev, variant, device) => {
     if (EXTRA[variant]) return EXTRA[variant](dev, device);
-    let m = 'trip', year = null, i = 0, list, t0 = 0, held = 0, raf, film, alive = true;
+    let m = DJ.first || 'trip', mine = {}, year = null, i = 0, list, t0 = 0, held = 0, raf, film, alive = true;
     dev.innerHTML = '<div class="story"></div>';
     const el = $('.story', dev);
-    const start = () => {
+    DJ.first = null;
+    // Music starts with the memory: the one you gave it, or else the engine's. No music is remembered for the next one too.
+    const chosen = () => (variant === 'recap' ? { id: year === 'all' ? 'sunday' : 'finish' } : DJ.pick(m)), slot = () => (variant === 'recap' ? 'recap' : m);
+    const start = (again) => {
       film?.stop(); film = null; cancelAnimationFrame(raf); i = 0;
+      if (again !== true && !(variant === 'recap' && !year)) { const id = DJ.quiet ? null : mine[slot()] ?? chosen().id; id ? Music.play(id) : Music.stop(); }
       if (variant === 'recap' && !year) { list = null; el.innerHTML = shelf(); return; }
       const mem = SET[m]; el.classList.toggle('wide', variant === 'film');
       list = variant === 'film' ? mem.p.map(() => ({})) : pages[variant](mem, year);
-      const sw = variant === 'recap' ? `<button class="pill" data-a="shelf" style="min-height:36px;padding:0 14px;font-size:14px;background:#0007;text-shadow:none;color:#fff">All recaps</button>` : `<button class="pill" data-a="other" style="min-height:36px;padding:0 14px;font-size:14px;background:#0007;text-shadow:none;color:#fff">${m === 'trip' ? 'Biscuit' : 'Iceland'}</button>`;
-      el.innerHTML = `<div class="prog">${list.map(() => '<i></i>').join('')}</div><div class="shead"><span>${variant === 'recap' || variant === 'living' || variant === 'scrap' || variant === 'film' ? '' : `<b>${mem.n}</b><small>${mem.s}</small>`}</span>${musicPill()}${sw}${btn('hold', 'pause', 'Pause')}</div><div class="at" style="position:absolute;inset:0"></div>`;
+      const sw = variant === 'recap' ? `<button class="pill" data-a="shelf" style="min-height:36px;padding:0 14px;font-size:14px;background:#0007;text-shadow:none;color:#fff">All recaps</button>` : `<button class="pill" data-a="other" style="min-height:36px;padding:0 14px;font-size:14px;background:#0007;text-shadow:none;color:#fff">Next memory</button>`;
+      el.innerHTML = `<div class="prog">${list.map(() => '<i></i>').join('')}</div><div class="shead"><span>${variant === 'recap' || variant === 'living' || variant === 'scrap' || variant === 'film' ? '' : `<b>${mem.n}</b><small>${mem.s}</small>`}</span>${musicPill()}${sw}${btn('hold', 'pause', 'Pause')}</div><div class="at" style="position:absolute;inset:0"></div>${(variant === 'living' || variant === 'list') && Music.track === chosen().id ? `<p class="djw">${I.note}<span>${chosen().name}: ${chosen().why}</span></p>` : ''}`;
       if (variant === 'film') film = Film($('.at', el), { photos: mem.p, title: mem.n, sub: mem.s, secs: secs(), onShot: (n) => { i = n; t0 = performance.now(); bars(); } });
       musicName(el); show(); tick();
     };
@@ -127,6 +131,7 @@
     const bars = () => $$('.prog i', el).forEach((b, j) => b.style.setProperty('--w', j < i ? '100%' : '0%'));
     const show = () => {
       t0 = performance.now(); bars(); if (film) return;
+      const dj = $('.djw', el); if (dj) dj.hidden = i > 0;
       const p = list[i], at = $('.at', el); at.innerHTML = `<div class="pg">${p.h}</div>`;
       $('.shead', el).classList.toggle('dk', !!p.dk); $$('.prog i', el).forEach((b) => b.style.background = p.dk ? '#2a242033' : '');
       const n = $('[data-n]', at); if (n) { const to = +n.dataset.n, s = performance.now(), run = (x) => { if (!alive || !n.isConnected) return; const k = Math.min(1, (x - s) / 1100); n.textContent = Math.round(to * (1 - (1 - k) ** 3)).toLocaleString('en'); if (k < 1) requestAnimationFrame(run); }; requestAnimationFrame(run); }
@@ -139,7 +144,7 @@
     const pd = (e) => { if (!list || e.target.closest('button')) return; down = e.clientX; long = false; timer = setTimeout(() => { long = true; hold(true); }, 220); };
     const pu = (e) => { if (down == null) return; clearTimeout(timer); const b = el.getBoundingClientRect(); if (long) hold(false); else { hold(false); go(e.clientX - b.left < b.width * .32 ? -1 : 1); } down = null; };
     el.addEventListener('pointerdown', pd); addEventListener('pointerup', pu);
-    const click = (e) => { const y = e.target.closest('[data-y]')?.dataset.y; if (y) { year = y; start(); return; } const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'hold') hold(!held); if (a === 'other') { hold(false); m = m === 'trip' ? 'dog' : 'trip'; start(); } if (a === 'shelf') { hold(false); Music.stop(); year = null; start(); } if (a === 'music') { hold(true); Music.pause(false); musicSheet(dev, { hint: variant === 'recap' ? 'finish' : m === 'dog' ? 'stars' : 'daylight', onClose: () => { musicName(el); hold(false); if (film) start(); else show(); } }); } if (a === 'poster') toast(dev, 'Poster saved to your library'); };
+    const click = (e) => { const y = e.target.closest('[data-y]')?.dataset.y; if (y) { year = y; start(); return; } const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'hold') hold(!held); if (a === 'other') { hold(false); m = DJ.order[(DJ.order.indexOf(m) + 1) % DJ.order.length]; start(); } if (a === 'shelf') { hold(false); Music.stop(); year = null; start(); } if (a === 'music') { hold(true); Music.pause(false); musicSheet(dev, { hint: chosen().id, why: chosen().why, onPick: (id) => { DJ.quiet = !id; if (id) mine[slot()] = id; }, onClose: () => { musicName(el); hold(false); $('.djw', el)?.remove(); if (film) start(true); else show(); } }); } if (a === 'poster') toast(dev, 'Poster saved to your library'); };
     el.addEventListener('click', click);
     const key = (e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }; addEventListener('keydown', key);
     start();
@@ -150,8 +155,8 @@
     id: 'memories', title: 'Memories', mount,
     lead: 'The same memories, shown eight ways. Tap the right side for the next page, the left side to go back, and hold to pause.',
     variants: [
+      ['living', 'Living collage', 'The new default. Similar photos share a page, and the memory engine picks the music. Tap Next memory to hear what it picks for others.'],
       ['list', 'Today', 'Roughly how it plays now: one photo after another.'],
-      ['living', 'Living collage', 'Similar photos share a page, layouts change with the photos, everything moves a little.'],
       ['film', 'Film', 'The memory plays as a short film with a title and slow camera moves.'],
       ['scrap', 'Scrapbook', 'Prints on paper with handwritten notes. The notes are photo descriptions, where there are any.'],
       ['row', 'Memory row', 'The row above your photos: every memory has its own shape, the recap is wide, and there is a puzzle to play.'],
@@ -159,7 +164,7 @@
       ['bold', 'Big type recap', 'A recap as one short film, cut to the beat. At the end you choose a poster. Edit leaves out a part or a person.'],
       ['recap', 'Page by page recap', 'Every past year is ready from the first day, and one recap for all time. Pick one to play it.'],
     ],
-    notes: `<div class="wide"><h2>Music from other apps</h2><div class="scroll"><table><thead><tr><th>Music</th><th>Under a recap</th><th>In a saved film</th><th>Why</th></tr></thead><tbody>${[
+    notes: `${DJ.table()}<div class="wide"><h2>Music from other apps</h2><div class="scroll"><table><thead><tr><th>Music</th><th>Under a recap</th><th>In a saved film</th><th>Why</th></tr></thead><tbody>${[
       ['Whatever is already playing', 'Yes, from any app', 'No', 'Gallery stays silent and lets it play. The pages keep their own pace.'],
       ['A song file you own', 'Yes', 'Yes', 'It needs a file picker. Whether you may share the film is between you and the song’s owner.'],
       ['Apple Music', 'No', 'No', 'Subscribers only, it needs a key from the project’s Apple account, and Apple sends apps that tie a song to a moment to the rights holders.'],
@@ -169,7 +174,7 @@
       ['Deezer', 'No', 'No', 'Its kit for phone apps is no longer supported.'],
       ['Tidal', 'Not known', 'No', 'It has a player kit, but full songs seem to need an agreement. We have not confirmed that.'],
     ].map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mut">Checked in December 2026. This is our reading of their rules, not legal advice.</p></div>
-      <div><h2>What to judge</h2><ul><li>Which one would you watch to the end?</li><li>Should Gallery choose the style, or should you?</li><li>Is Scrapbook charming, or too much?</li><li>Which recap: page by page with every number, or one short film in big type? Should music start by itself?</li><li>Which recap pages would you skip? With everything in, a full year is 17 or 18 pages and takes about a minute and a half.</li></ul></div>
-      <div><h2>What it takes</h2><ul><li>Music: the five loops here are made by the page's own synth, so they can ship with Gallery without a licence. Each page change lands on a beat. Your own song stays on your device. Music from another app plays on by itself.</li><li>Living collage and Film can be drawn in the player from today's memories, so nothing new is stored and older apps keep working.</li><li>Grouping similar shots can use the image embeddings the server already has for duplicates.</li><li>A recap is counted when it is opened, so past years need no preparation and stay right when photos are added or deleted. A memory in December points to it. The colours can come from each photo's thumbhash. A page is left out when there is nothing to say: no places without locations, no faces without names, no cameras without camera details.</li></ul></div>`,
+      <div><h2>What to judge</h2><ul><li>Does the music fit the memory? Where would you have picked something else?</li><li>Would you watch it to the end?</li><li>Is Scrapbook charming, or too much?</li><li>Which recap: page by page with every number, or one short film in big type?</li><li>Which recap pages would you skip? With everything in, a full year is 17 or 18 pages and takes about a minute and a half.</li></ul></div>
+      <div><h2>What it takes</h2><ul><li>Picking the music: the server already knows the kind of memory, the dates, the places, the people and the number of videos. How light and colourful the photos are comes from their thumbhash. It needs no AI model.</li><li>Music starts by itself only when nothing else is playing. On iPhone it follows the silent switch.</li><li>Music: the five loops here are made by the page's own synth, so they can ship with Gallery without a licence. Each page change lands on a beat. Your own song stays on your device. Music from another app plays on by itself.</li><li>Living collage and Film can be drawn in the player from today's memories, so nothing new is stored and older apps keep working.</li><li>Grouping similar shots can use the image embeddings the server already has for duplicates.</li><li>A recap is counted when it is opened, so past years need no preparation and stay right when photos are added or deleted. A memory in December points to it. The colours can come from each photo's thumbhash. A page is left out when there is nothing to say: no places without locations, no faces without names, no cameras without camera details.</li></ul></div>`,
   });
 }

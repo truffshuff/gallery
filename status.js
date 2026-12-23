@@ -20,7 +20,7 @@ window.STATUS = {
   memories: {
     work: [
       { pr: 1519, t: 'Five new kinds of memories', s: 'People and places over the years, back in the day, random days and places' },
-      { at: 'https://github.com/truffshuff/gallery/tree/feat/recaps', state: 'Being tested', t: 'Recaps', s: 'Every past year and all time, on the web, iPhone and Android' },
+      { pr: 1527, t: 'Recaps', s: 'Every past year and all time, on the web, iPhone and Android' },
       { at: 'https://github.com/truffshuff/gallery/tree/feat/recap-music', state: 'Being built', t: 'Music for recaps', s: 'Five loops and a song of your own. Follows after the recaps' },
     ],
     choices: [
@@ -28,8 +28,9 @@ window.STATUS = {
       { q: 'How much is in a recap?', is: 'Everything there is something to say about', v: 'recap', by: 'decided', why: 'Pages with nothing to show are left out by themselves.', or: [['The six best pages', '', 'Under half a minute, but which six?'], ['You choose the parts', 'bold', 'Edit in the big type recap shows how that could work.']] },
       { q: 'When is it counted?', is: 'When you open it', by: 'decided', why: 'It is right after photos are added or deleted, and nothing is stored.', or: [['Every night', '', 'Opens faster in a huge library, but can be out of date.']] },
       { q: 'Which recap is built first?', is: 'Page by page', v: 'recap', by: 'decided', why: 'It has room for every number.', or: [['Big type, one short film', 'bold', 'Better for sharing. It could follow as the version you send.']] },
-      { q: 'How does a memory play?', is: 'Living collage', v: 'living', by: 'proposed', why: 'Similar photos share a page, so it is never the same photo five times.', or: [['Film', 'film', 'As a button on any memory.'], ['Scrapbook', 'scrap', 'As a style in Create.'], ['As today', 'list', 'Stays for anyone who turns off motion.']] },
-      { q: 'Does music start by itself?', is: 'No. It is off until you pick some, then remembered', by: 'decided', why: 'You may be watching in company, or in bed.', or: [['On from the start', '', 'More of a show, and a surprise in a quiet room.'], ['Ask the first time', 'bold', 'The big type recap asks before it begins.']] },
+      { q: 'How does a memory play?', is: 'Living collage', v: 'living', by: 'decided', why: 'Similar photos share a page, so it is never the same photo five times.', or: [['Film', 'film', 'As a button on any memory.'], ['Scrapbook', 'scrap', 'As a style in Create.'], ['As today', 'list', 'Stays for anyone who turns off motion.']] },
+      { q: 'Who picks the music for a memory?', is: 'The memory engine, with a few plain rules', v: 'living', by: 'proposed', why: 'It can always say why, and the same memory gets the same music on every device. The table below shows its picks.', or: [['The same loop for all', '', 'Simple, and dull by the third memory.'], ['A model that looks at the photos', '', 'Might surprise you, but it is slow at home and cannot explain itself.']] },
+      { q: 'Does music start by itself?', is: 'Yes, unless something else is playing', v: 'living', by: 'decided', why: 'It is half of the mood. Choose No music once and it stays off on that device.', or: [['Off until you pick some', '', 'How the recaps were first built. Nobody is surprised in a quiet room.'], ['Ask the first time', 'bold', 'The big type recap asks before it begins.']] },
       { q: 'What about Spotify, Apple Music and the others?', is: 'Whatever is already playing carries on, or pick a song file of your own', v: 'recap', by: 'decided', why: 'It works with every music app, with no account to connect. The table below has each service.', or: [['Pick a song from a streaming service', '', 'Not planned. Most of them forbid it or are closed, and Apple Music leaves doubt for a feature only subscribers could use.']] },
     ],
   },

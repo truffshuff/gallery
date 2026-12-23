@@ -32,6 +32,9 @@
   const BDAYS = [['Anna', 'Anna turns 38', 'Family', 'Today'], ['Tom', 'Tom turns 35', '', 'Tomorrow'], ['Ben', 'Ben turns 41', 'Monday 28 December'], ['Biscuit', 'Biscuit turns 8', 'Saturday 2 January'], ['Grandma', 'Grandma turns 80', 'Sunday 10 January'], ['Luna', 'Luna turns 5', 'Friday 15 January']];
   const bday = ([f, t, s, d]) => row(face(f), t, s, d ? chip(d, d === 'Today' ? BLUE : '') : '');
 
+  // A made-up coast with a few places on it.
+  const MAP = `<svg viewBox="0 0 338 158" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="338" height="158" fill="#8fc1d9"/><path d="M0 0h210c10 18-8 30 6 46s40 6 52 26-6 30 8 46 40 14 62 40H0z" fill="#dfe8d2"/><path d="M0 96c40-14 70 10 110-6s60-60 100-54M90 0c10 40-20 70 0 158" fill="none" stroke="#fff" stroke-width="5"/>${[[150, 52, 9], [186, 70, 13], [120, 88, 7], [204, 34, 6], [60, 40, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#4250af" stroke="#fff" stroke-width="3"/>`).join('')}</svg>`;
+
   // Each widget: [name, status, what is left or why, [[size, html, what a tap says]]]
   const OK = 'ok', PART = 'part', NO = 'no', IDEA = 'idea';
   const SAY = { ok: 'Built in the draft', part: 'Built, one thing left', no: 'Not built yet', idea: 'New idea' };
@@ -78,8 +81,8 @@
       ['s', pap(`${head('bell', 'Inbox')}<div class="wbig">4</div><div class="wf"><span>new for you</span></div>`), 'Opens the inbox'],
       ['m', pap(`${head('bell', 'Inbox', '4 new')}${row(sq('p390', 34), 'Anna added 23 photos', 'Family, 2 hours ago')}${row(sq('p177', 34), 'Tom liked your photo', 'Climbing crew, yesterday')}`), 'Opens the inbox']]],
     ['Places', NO, 'Batch 4, marked “later”. The draft has no picture of it, so this is only a guess. Drawing a map without a connection is the hard part.', [
-      ['s', `<div class="mp" data-map="70 120 90"></div>${cap('Bruges', 'Last trip, 181 photos')}`, 'Opens the map'],
-      ['m', `<div class="mp" data-map="0 60 300" ></div>${cap('11 places in 2026', '3 of them new')}`, 'Opens the map']]],
+      ['s', `<div class="mp">${MAP}</div>${cap('Bruges', 'Last trip, 181 photos')}`, 'Opens the map'],
+      ['m', `<div class="mp">${MAP}</div>${cap('11 places in 2026', '3 of them new')}`, 'Opens the map']]],
     ['Extra large, for iPad', NO, 'Batch 4. Every widget still needs a look at this size. A sketch of On this day:', [
       ['wx', `<div class="xl">${pic('p1035')}${YEARS.slice(1).map(([k, t, y, n]) => `<span>${pic(k)}<b>${t}<small>${n} photos</small></b></span>`).join('')}</div>${tag('On this day')}`, 'Plays the memory']]],
   ];
@@ -112,6 +115,12 @@
   ];
   const BASE = [['cloud', 'Works without a connection', 'The app leaves a small file for the widgets. They hold no password.'], ['mute', 'Hidden photos stay hidden', 'Locked, hidden or deleted photos leave the widgets the next time the app runs.'], ['back', 'Safe to go back', 'An older app keeps settings it does not know.'], ['share', 'Taps land in the right place', 'A photo opens inside its album or Space.']];
 
+  // What it shows, the sizes, and where else it appears.
+  const DESC = {"Photo frame": ["One photo that changes through the day, with where and when it was taken. Choose all photos, favorites, an album, a Space or a person.", "Small, medium, large", ""], "On this day": ["What you photographed on this date in earlier years.", "Small, medium, large", "iPhone Lock Screen, Control Center"], "Space pulse": ["How many new photos a Space has, who added the last ones and when. The large one lists all your Spaces.", "Small, medium, large", "iPhone Lock Screen"], "Backup": ["How much of your phone is backed up, what is waiting, and why it stopped.", "Small, medium", "iPhone Lock Screen and Control Center, Android Quick Settings"], "Album or Space": ["The newest photos of one album or Space as a mosaic.", "Small, medium, large", ""], "Person": ["Someone you choose, person or pet: their face, how many photos, and what is new this week. Before a birthday it says so.", "Small, medium", ""], "Birthdays": ["Whose birthday it is today and tomorrow, or who is next. The large one covers 30 days.", "Small, medium, large", "iPhone Lock Screen"], "Quick actions": ["Buttons for Search, Spaces, Back up and Memories, and a search field on the medium one.", "Small, medium", "iPhone Control Center, app shortcuts on both"], "Cleanup": ["How much room you could free, and where it hides: large files, duplicates and bursts.", "Small, medium", ""], "Inbox": ["Your unread notifications: new photos, comments and backup news.", "To be decided", "iPhone Lock Screen"], "Places": ["A map of this year’s places, or of your last trip.", "To be decided", ""], "Extra large, for iPad": ["Any of the widgets above at the largest iPad size. This one is On this day.", "Extra large", ""], "Your year": ["How many photos you took this year and in which months, or a dot for every day with a photo.", "Small, medium", ""], "Guess the year": ["A small daily game: one of your photos and four years to pick from.", "Medium", ""], "Then and now": ["The same person, pet or place side by side, years apart.", "Medium", ""], "Next trip": ["Days until a trip, then the photos as they come in.", "Small", ""], "Living collage": ["A whole memory as one collage.", "Large", ""], "Made for you": ["The newest creation, with buttons to keep it or throw it away.", "Medium", ""], "Server": ["Whether your server is up, and how full it is. For the person who runs it.", "Small", ""]};
+  const look = (list) => { const [z, h] = list.find((x) => x[0] === 'm') || list[0]; return `<div class="wk tlook ${z}" inert><div class="wg ${z}">${h}</div></div>`; };
+  const rowT = (v) => ([name, st, , list]) => { const [d, sizes, also] = DESC[name]; return `<tr><td>${look(list)}</td><td><button class="tnm" data-view="${v}">${name}</button><br>${d}</td><td>${sizes}${also ? `<br><span class="mut">Also: ${also}</span>` : ''}</td><td class="wk"><em class="wst ${st}">${SAY[st]}</em></td></tr>`; };
+  const part2 = (t, list, v) => `<tr class="tgrp"><td colspan="4">${t}</td></tr>${list.map(rowT(v)).join('')}`;
+
   const group = ([name, st, why, list]) => `<section class="ws"><div class="wsh"><h3>${name}</h3><em class="wst ${st}">${SAY[st]}</em></div><p>${why}</p><div class="wgr">${list.map(([z, h, t]) => `<div class="wg ${z}" ${t ? `data-t="${t}"` : ''}>${h}</div>`).join('')}</div></section>`;
   const part = (h, s) => `<div class="wpt"><h2>${h}</h2><p>${s}</p></div>`;
   const VIEW = {
@@ -123,10 +132,11 @@
 
   window.WidgetKit = {
     has: (v) => v in VIEW,
+    table: () => `<div class="wide"><h2>All the widgets</h2><div class="scroll"><table class="tcards twt"><thead><tr><th>Looks like</th><th>What it shows</th><th>Sizes</th><th>Status</th></tr></thead><tbody>${part2('Batch 1', B1, 'b1')}${part2('Batch 2', B2, 'b2')}${part2('Batches 3 and 4', TODO, 'todo')}${part2('New ideas', NEW, 'ideas')}</tbody></table></div></div>`,
     counts: { built: B1.length + B2.length, part: [...B1, ...B2].filter((x) => x[1] === PART).length },
     mount(dev, v) {
-      dev.innerHTML = `<div class="wcat">${VIEW[v]()}</div>`;
-      $$('[data-map]', dev).forEach((m) => { m.innerHTML = tinyMap(); });
+      dev.innerHTML = `<div class="wcat wk">${VIEW[v]()}</div>`;
+      
       const at = { src: 'Favorites', i: 1 }; let timer;
       const click = (e) => {
         const b = e.target.closest('button,a'), w = e.target.closest('.wg'), d = b?.dataset || {};
@@ -143,6 +153,5 @@
       return () => { clearInterval(timer); dev.removeEventListener('click', click); };
     },
   };
-  // A made-up coast with a few places on it.
-  const tinyMap = () => `<svg viewBox="0 0 338 158" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="338" height="158" fill="#8fc1d9"/><path d="M0 0h210c10 18-8 30 6 46s40 6 52 26-6 30 8 46 40 14 62 40H0z" fill="#dfe8d2"/><path d="M0 96c40-14 70 10 110-6s60-60 100-54M90 0c10 40-20 70 0 158" fill="none" stroke="#fff" stroke-width="5"/>${[[150, 52, 9], [186, 70, 13], [120, 88, 7], [204, 34, 6], [60, 40, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#4250af" stroke="#fff" stroke-width="3"/>`).join('')}</svg>`;
+
 }
