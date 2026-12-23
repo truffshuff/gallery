@@ -89,6 +89,35 @@ import XCTest
     await until("no line was added") { field(window)?.text == "Lake" }
   }
 
+  /// #1471: Return, which the keyboard shows as Done, ends the edit and saves it, and adds no line.
+  func testReturnOnceTheFocusSettled() async throws {
+    let asked = Asked(), me = RemoteId(high: 1, low: 1)
+    let strings = StringCatalog.shared.strings(.english)
+    var services = DetailsServices(server: asked, texts: asked, troubleshoot: nil, strings: strings, toasts: Toasts())
+    services.user = { me }
+    let edits = PhotoEdits(services)
+    let sections = edits.parts().map { ViewerDetailsSection($0.id, order: $0.order, shown: $0.shown, content: $0.view) }
+    var row = ViewerRow(ref: AssetRef(row: RowKey(low: 4), remote: photo)!, createdAt: 0)
+    row.owner = me
+    let details = DetailsModel(Rows())
+    details.show(row)
+    window.rootViewController = UIHostingController(rootView: DetailsView(
+      model: details, text: DetailsText(strings), more: sections, side: false, close: {}
+    ).environment(\.strings, strings))
+    func field(_ view: UIView) -> UITextView? { view as? UITextView ?? view.subviews.lazy.compactMap(field).first }
+    await until("the field is there") { field(window) != nil }
+    let description = try XCTUnwrap(field(window))
+    XCTAssertTrue(description.becomeFirstResponder())
+    try await Task.sleep(for: .seconds(0.5))
+    description.insertText("Lake")
+    await until("written") { description.text == "Lake" }
+    try await Task.sleep(for: .seconds(0.5))
+    description.insertText("\n")
+    await until("the edit is over") { !description.isFirstResponder }
+    await until("saved") { asked.descriptions == ["Lake"] }
+    await until("no line was added") { field(window)?.text == "Lake" }
+  }
+
   func testTheDetailsAskForTheTextAndTheAlbumsOfThePhotoShown() async throws {
     let asked = Asked()
     let strings = StringCatalog.shared.strings(.english)

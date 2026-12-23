@@ -18,52 +18,69 @@ final class ShotTests: XCTestCase {
   }
 
   func testAlbumMenu() {
-    app.launchArguments = ["-shell", "YES", "-spaceRole", "viewer"]
+    app.launchArguments = ["-shell", "YES"]
     app.launchWhole()
     named("label == %@", "Spaces")?.tap()
-    guard let card = named("identifier == 'space' AND label CONTAINS %@", "The very long name of a space") else { return XCTFail("no space") }
-    card.tap()
-    _ = app.descendants(matching: .any).matching(identifier: "space-header").firstMatch.waitToExist(timeout: 10)
+    let cards = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'space' AND label BEGINSWITH 'Family'"))
+    XCTAssertTrue(cards.firstMatch.waitToExist(timeout: 10), "no space")
+    for _ in 0..<4 where !cards.firstMatch.isHittable { app.swipeUp() }
+    settleScreen(1)
+    cards.firstMatch.tap()
+    let all = app.buttons["all-albums"].firstMatch
+    guard all.waitToExist(timeout: 15) else { print(app.debugDescription); return XCTFail("no list of albums") }
+    all.tap()
+    guard let album = named("identifier == %@", "space-album") else { print(app.debugDescription); return XCTFail("no album") }
     settleScreen(2)
-    shot("space")
-    let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'See all' OR label BEGINSWITH[c] 'Albums' OR label BEGINSWITH[c] 'All albums' OR label BEGINSWITH[c] 'Show all'")).allElementsBoundByIndex
-    print("SHOTS all: \(all.map(\.label))")
-    all.first { $0.isHittable }?.tap()
-    guard let album = named("identifier == 'space-album' AND label CONTAINS %@", "Summer") ?? named("identifier == %@", "space-album") else {
-      print(app.debugDescription)
-      return XCTFail("no album")
-    }
-    settleScreen(2)
+    shot("albums")
+    let name = album.label
     album.press(forDuration: 0.9)
     settleScreen(2)
     shot("album-menu")
-    guard let hide = named("label == %@", "Hide from my timeline", timeout: 5) else { return print("SHOTS no action") }
+    guard let hide = named("label == %@", "Hide from my timeline", timeout: 5) else { print("SHOTS no action"); return }
     hide.tap()
     settleScreen(3)
     shot("album-hidden")
-    named("identifier == %@", "space-album")?.press(forDuration: 0.9)
+    guard let again = named("identifier == 'space-album' AND label == %@", name) else { return XCTFail("the album went") }
+    print("SHOTS value \(String(describing: again.value))")
+    again.press(forDuration: 0.9)
     settleScreen(2)
     shot("album-menu-hidden")
+    let show = named("label == %@", "Show on my timeline", timeout: 5)
+    XCTAssertNotNil(show, "the menu offers to show it again")
+    show?.tap()
+    settleScreen(2)
+    shot("album-shown-again")
+  }
+
+  private func openDescription() -> XCUIElement? {
+    for n in [4, 5, 7, 8, 10, 11, 13, 1] {
+      app = XCUIApplication()
+      app.launchArguments = ["-show", "\(n)", "-reduced", "1"]
+      app.launchWhole()
+      guard app.buttons["Details"].waitToExist(timeout: 60) else { continue }
+      app.buttons["Details"].firstMatch.tap()
+      settleScreen(2)
+      let field = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Description' AND (elementType == 52 OR elementType == 49)")).firstMatch
+      if field.waitToExist(timeout: 4), field.isEnabled { print("SHOTS photo \(n)"); return field }
+      app.terminate()
+    }
+    return nil
   }
 
   func testDescription() {
-    app.launchArguments = ["-big", "1"]
-    app.launchWhole()
-    settleScreen(3)
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3)).tap()
-    XCTAssertTrue(app.buttons["Details"].waitToExist(timeout: 10))
-    app.buttons["Details"].firstMatch.tap()
-    settleScreen(2)
-    let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
-    guard field.waitToExist(timeout: 5) else { print(app.debugDescription); return XCTFail("no field") }
+    guard let field = openDescription() else { print(app.debugDescription); return XCTFail("no field") }
     field.tap()
+    settleScreen(1)
     app.typeText("At the lake")
     settleScreen(1)
     shot("description-typing")
-    app.typeText("\n")
+    let done = app.keyboards.buttons.allElementsBoundByIndex.first { ["done", "return"].contains($0.label.lowercased()) }
+    print("SHOTS key \(done?.label ?? "none")")
+    if let done { done.tap() } else { app.typeText("\n") }
     settleScreen(2)
     shot("description-done")
-    print("SHOTS value: \(String(describing: field.value)) keyboard \(app.keyboards.count)")
+    print("SHOTS value \(String(describing: field.value).debugDescription) keyboards \(app.keyboards.count)")
     XCTAssertEqual(app.keyboards.count, 0, "the keyboard went")
+    XCTAssertEqual(field.value as? String, "At the lake", "no line was added")
   }
 }
