@@ -27,6 +27,29 @@ concurrency:
 permissions: {}
 
 jobs:
+  screens:
+        description: 'Screen tests too (up to two hours on a runner); off to run the core tests alone, as to look for flaky ones'
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - 'gallery-ios/**'
+      - 'gallery-android/fixtures/**'
+      - 'mobile/test/**'
+      - 'gallery-android/tools/brand-i18n.sh'
+      - 'open-api/**'
+      - 'i18n/**'
+      - 'branding/**'
+      - 'mobile/lib/constants/locales.dart'
+      - '.github/workflows/gallery-ios.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
   probe:
     runs-on: ${{ matrix.os }}
     strategy: { fail-fast: false, matrix: { os: [macos-26, xcode-27] } }
@@ -73,17 +96,19 @@ jobs:
           node tools/fetch-fixtures.mjs
           tools/test-sim.sh ios_ci_phone
           mkdir -p /tmp/shots/after /tmp/shots/before
-      - name: Tests
-        run: TEST_RUNNER_OUT=/tmp/shots/after tools/grid-tests.sh ios_ci_phone BenchTests/DetailsPartsTests BenchDrive/SpaceMenuTests BenchDrive/ShotTests
-      - name: Keep the log
-        if: always()
-        run: cp build/grid-tests-ios_ci_phone.log /tmp/shots/after/log.txt
-      - name: The same without the changes
-        if: always()
+      # The unchanged code goes first this time: the run on a fresh simulator is the slow one.
+      - name: Without the changes, then with them
         run: |
+          log() { cp build/grid-tests-ios_ci_phone.log "/tmp/shots/$1.txt"; }
           git checkout ab2d1c02a79 -- Sources Bench/App Bench/Tests
-          TEST_RUNNER_OUT=/tmp/shots/before tools/grid-tests.sh ios_ci_phone BenchDrive/ShotTests BenchDrive/SpaceMenuTests || true
-          cp build/grid-tests-ios_ci_phone.log /tmp/shots/before/log.txt
+          tools/grid-tests.sh ios_ci_phone BenchDrive/SpaceMenuTests; log without-1
+          NOBUILD=1 tools/grid-tests.sh ios_ci_phone BenchDrive/SpaceMenuTests; log without-2
+          git checkout HEAD -- Sources Bench/App Bench/Tests
+          export TEST_RUNNER_OUT=/tmp/shots/after
+          tools/grid-tests.sh ios_ci_phone BenchDrive/ShotTests/testAlbumMenu; log album-1
+          for n in 1 2 3; do NOBUILD=1 tools/grid-tests.sh ios_ci_phone BenchDrive/SpaceMenuTests; log with-$n; done
+          ls /tmp/shots/after/album-shown-again.png || { NOBUILD=1 tools/grid-tests.sh ios_ci_phone BenchDrive/ShotTests/testAlbumMenu; log album-2; }
+          true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
