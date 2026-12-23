@@ -69,7 +69,6 @@
       ['rules', 'Rules', 'Every suggestion comes from a rule. Tap one to change it: the preview follows as you choose.'],
     ],
     notes: `<div><h2>What to judge</h2><ul><li>Is one screen of suggestions a week a treat, or noise?</li><li>Do people want to write rules, or only switch them on and off?</li><li>Own page, or mixed in with memories?</li></ul></div>
-      <div><h2>My suggestion</h2><p>Show creations in the memories row and ship a fixed set of rules with switches. Add the rule editor later, and only if people ask for it.</p></div>
       <div><h2>What it takes</h2><ul><li>The nightly memory rules already score, remove repeats and respect the admin and user switches. Creations can work the same way.</li><li>A suggestion should be stored as a recipe with a small preview. The full file is made only on Save, so ignored ones cost almost no space.</li><li>It needs the renderers from Editor and Create, so it comes after them.</li></ul></div>`,
   });
 }

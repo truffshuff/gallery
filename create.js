@@ -141,7 +141,7 @@
         const draw = () => { f?.stop(); const [w, hh] = fit(R[opt.shape]); view.innerHTML = `<div class="paper" style="width:${w}px;height:${hh}px;border-radius:14px"><div></div></div>`; f = Film($('.paper>div', view), { photos: picked, title: opt.title || 'Good days', sub: 'June 2026', secs: Music.fit(opt.secs), onShot: (n) => $$('[data-n]', panel).forEach((o) => o.classList.toggle('on', +o.dataset.n === n)) }); $('#fl', panel).textContent = `${Math.round(Music.fit(opt.secs) * picked.length)} seconds`; musicName(panel); };
         panel.innerHTML = `<div class="strip">${picked.map((k, i) => `<button data-n="${i}" aria-label="Go to shot ${i + 1}"><img src="${P(k)}" alt=""></button>`).join('')}</div><div class="row"><label>Pace</label>${[['Calm', 4.6], ['Steady', 3.2], ['Lively', 1.6], ['Quick', .8]].map(([l, v]) => `<button class="chip${opt.secs === v ? ' on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>${shapes()}<div class="row"><label>Music</label>${musicPill()}</div><div class="row"><label>Length</label><span id="fl"></span></div>`;
         $$('[data-v]', panel).forEach((b) => b.onclick = () => { opt.secs = +b.dataset.v; $$('[data-v]', panel).forEach((o) => o.classList.toggle('on', o === b)); draw(); });
-        panel.onclick = (e) => { if (e.target.closest('[data-a=music]')) musicSheet(dev, { hint: opt.hint || 'daylight', onClose: draw }); };
+        panel.onclick = (e) => { if (e.target.closest('[data-a=music]')) musicSheet(dev, { saved: true, hint: opt.hint || 'daylight', onClose: draw }); };
         $$('[data-n]', panel).forEach((b) => b.onclick = () => f.go(+b.dataset.n));
         $('[data-a=shuffle]', dev).onclick = () => { picked.sort(() => Math.random() - .5); clean(); result(); };
         wireShapes(draw); draw(); stop.push(() => f.stop());
@@ -175,7 +175,6 @@
       ['photos', 'Start with a moment', 'Choose a trip, pet or theme and see every format already made from it.'],
     ],
     notes: `<div><h2>What to judge</h2><ul><li>Which start feels lighter: format or moment?</li><li>Are the suggested sets good enough that you never pick photos by hand?</li><li>Which of the four formats would you really use?</li></ul></div>
-      <div><h2>My suggestion</h2><p>Start with a moment. Gallery already knows trips, people, pets and themes from its memory rules, so the first tap can show finished results.</p></div>
       <div><h2>What it takes</h2><ul><li>Turning a photo into a watercolour or a cartoon, as Google does, needs an image model. That is too heavy for most home servers, so it is left out here.</li><li>Collage and flipbook: small. One new server job makes the file and adds it as a normal photo or video.</li><li>Film: larger. The server already runs ffmpeg for video, and the music can be loops made for Gallery, so there is no licence to clear.</li><li>Create needs a home. The bar has five places at most, so a button in Library or in the selection bar fits better than a new tab.</li></ul></div>`,
   });
 }

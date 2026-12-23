@@ -55,14 +55,16 @@
   window.musicOut = (c, to) => { const i = c.createGain(), d = c.createDelay(1), f = c.createGain(), w = c.createGain(), l = c.createDynamicsCompressor(); i.gain.value = .8; d.delayTime.value = .27; f.gain.value = .28; w.gain.value = .22; l.threshold.value = -10; l.ratio.value = 8; i.connect(l); i.connect(d); d.connect(f); f.connect(d); d.connect(w); w.connect(l); l.connect(to); return i; };
   window.musicStep = (c, out, tr, step, t) => { const bar = Math.floor(step / 16) % tr.bars; tr.score(c, out, t, step % 16, bar, tr.chords[bar % tr.chords.length]); };
 
+  // Made-up songs for the acted-out Apple Music list: each one plays a loop.
+  const SONGS = [['Open Windows', 'The Fernways'], ['Harbour Lights', 'Nora Vale'], ['Second Coffee', 'Tin Garden']];
   let ctx, out, master, timer, own;
   const M = window.Music = {
     track: null, file: null,
-    get at() { return M.track === 'own' ? { n: M.file?.name || 'Your own', bpm: 100, c: '#7b8794' } : TRACKS.find((x) => x.id === M.track); },
+    get at() { const am = /^am(\d)$/.exec(M.track); if (am) return { ...TRACKS[am[1]], n: SONGS[am[1]][0] }; if (M.track === 'else') return { n: 'From your music app', c: '#4c9a6a' }; return M.track === 'own' ? { n: M.file?.name || 'Your own', bpm: 100, c: '#7b8794' } : TRACKS.find((x) => x.id === M.track); },
     // A length near this one that ends on a beat, so pictures change with the music.
-    fit(secs) { const t = M.at; if (!t) return secs; const beat = 60 / t.bpm; return Math.max(2, Math.round(secs / beat / 2) * 2) * beat; },
+    fit(secs) { const t = M.at; if (!t?.bpm) return secs; const beat = 60 / t.bpm; return Math.max(2, Math.round(secs / beat / 2) * 2) * beat; },
     play(id) {
-      M.stop(); M.track = id; if (!id) return;
+      M.stop(); M.track = id; if (!id || id === 'else') return;
       if (id === 'own') { own = new Audio(URL.createObjectURL(M.file)); own.loop = true; own.volume = .7; own.play().catch(() => {}); return; }
       ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
       master = ctx.createGain(); master.connect(ctx.destination); master.gain.value = .75; out = musicOut(ctx, master);
@@ -76,14 +78,21 @@
 
   const wave = (c) => `<span class="wave" style="color:${c}">${[0, 1, 2, 3].map((i) => `<i style="--dl:${-i * .23}s"></i>`).join('')}</span>`;
   // The choice, over whatever is playing. `hint`: the one Gallery would take.
-  window.musicSheet = (dev, { hint, onPick, onClose }) => {
-    $('.sheetw', dev)?.remove(); const w = document.createElement('div'); w.className = 'sheetw';
+  // `saved`: the music becomes part of a file, so nothing from a music app is offered.
+  window.musicSheet = (dev, { hint, saved, onPick, onClose }) => {
+    $('.sheetw', dev)?.remove(); const w = document.createElement('div'); w.className = 'sheetw'; let apple = false;
+    const row = (id, c, icon, n, s) => `<button data-t="${id}" aria-pressed="${M.track === id}">${M.track === id ? wave(c) : `<span class="disc" style="background:${c}">${icon}</span>`}<span><b>${n}</b><small>${s}</small></span></button>`;
     const draw = () => {
-      w.innerHTML = `<div class="msheet" role="dialog" aria-label="Music"><div class="bar"><h3>Music</h3><div class="sp"></div><button class="pill pri" data-m="done">Done</button></div><div class="mlist">${TRACKS.map((t) => `<button data-t="${t.id}" aria-pressed="${M.track === t.id}">${M.track === t.id ? wave(t.c) : `<span class="disc" style="background:${t.c}">${I.play}</span>`}<span><b>${t.n}</b><small>${t.s}${t.id === hint ? '. Fits these photos' : ''}</small></span></button>`).join('')}<button data-t="own" aria-pressed="${M.track === 'own'}">${M.track === 'own' ? wave('#7b8794') : `<span class="disc" style="background:#59626d">${I.plus}</span>`}<span><b class="own"></b><small>A song from this device</small></span></button><button data-t="" aria-pressed="${!M.track}"><span class="disc" style="background:#33353b">${I.mute}</span><span><b>No music</b><small>Videos keep their own sound</small></span></button></div><input type="file" accept="audio/*" hidden></div>`;
+      if (apple) {
+        w.innerHTML = `<div class="msheet" role="dialog" aria-label="Apple Music"><div class="bar"><button class="ib" data-m="back" aria-label="Back">${I.back}</button><h3>Apple Music</h3><div class="sp"></div><button class="pill pri" data-m="done">Done</button></div><p class="mut mnote">An idea, acted out: the songs are made up and play Gallery’s loops. For subscribers, and never saved into a film.</p><div class="mlist">${SONGS.map(([n, s], i) => row('am' + i, TRACKS[i].c, I.play, n, s)).join('')}</div></div>`;
+        $$('[data-t]', w).forEach((b) => b.onclick = () => { M.play(b.dataset.t); onPick?.(b.dataset.t); draw(); });
+        $('[data-m=back]', w).onclick = () => { apple = false; draw(); }; $('[data-m=done]', w).onclick = close; return;
+      }
+      w.innerHTML = `<div class="msheet" role="dialog" aria-label="Music"><div class="bar"><h3>Music</h3><div class="sp"></div><button class="pill pri" data-m="done">Done</button></div><div class="mlist">${TRACKS.map((t) => `<button data-t="${t.id}" aria-pressed="${M.track === t.id}">${M.track === t.id ? wave(t.c) : `<span class="disc" style="background:${t.c}">${I.play}</span>`}<span><b>${t.n}</b><small>${t.s}${t.id === hint ? '. Fits these photos' : ''}</small></span></button>`).join('')}<button data-t="own" aria-pressed="${M.track === 'own'}">${M.track === 'own' ? wave('#7b8794') : `<span class="disc" style="background:#59626d">${I.plus}</span>`}<span><b class="own"></b><small>A song from this device</small></span></button>${saved ? '' : row('else', '#4c9a6a', I.note, 'What’s already playing', 'Spotify, Apple Music or any other app') + `<button data-m="apple" aria-pressed="${/^am/.test(M.track)}"><span class="disc" style="background:#c43a55">${I.note}</span><span><b>Apple Music</b><small>${/^am/.test(M.track) ? M.at.n : 'An idea, for subscribers'}</small></span></button>`}<button data-t="" aria-pressed="${!M.track}"><span class="disc" style="background:#33353b">${I.mute}</span><span><b>No music</b><small>Videos keep their own sound</small></span></button></div>${saved ? '<p class="mut mnote">The music becomes part of the film, so songs from streaming apps are not offered here.</p>' : ''}<input type="file" accept="audio/*" hidden></div>`;
       $('.own', w).textContent = M.file?.name || 'Your own';
       $$('[data-t]', w).forEach((b) => b.onclick = () => { const id = b.dataset.t; if (id === 'own' && (!M.file || M.track === 'own')) return $('input', w).click(); M.play(id || null); onPick?.(id || null); draw(); });
       $('input', w).onchange = (e) => { if (!e.target.files[0]) return; M.file = e.target.files[0]; M.play('own'); onPick?.('own'); draw(); };
-      $('[data-m]', w).onclick = close;
+      $('[data-m=done]', w).onclick = close; $('[data-m=apple]', w)?.addEventListener('click', () => { apple = true; draw(); });
     };
     const close = () => { w.remove(); onClose?.(); };
     w.onpointerdown = (e) => e.stopPropagation(); w.onclick = (e) => { e.stopPropagation(); if (e.target === w) close(); };

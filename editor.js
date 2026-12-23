@@ -259,7 +259,6 @@
       ['pro', 'Everything open', 'For photographers: histogram, every slider, copy and paste between photos, before and after, keys. Use the photo button to try one of your own.'],
     ],
     notes: `<div><h2>What to judge</h2><ul><li>Can someone who never edits get a better photo in two taps?</li><li>Is the dial better than plain sliders on a phone?</li><li>Do effects and stickers belong in the editor, or in Create?</li></ul></div>
-      <div><h2>My suggestion</h2><p>Ship "One tap first" as the editor on phones and web, and open "Everything open" from a button inside it on wide screens. Keep "On the photo" as an optional gesture, because nobody finds it alone.</p></div>
       <div><h2>What it takes</h2><ul><li>Today the server stores exposure, contrast, saturation and invert. The other sliders and the looks need new fields there and the same maths in four places: server, web, iOS and Android.</li><li>Effects and stickers are safest as a saved copy at first. That leaves the stored edits and sync alone.</li><li>Stickers can use the face boxes Gallery already stores. Eye positions would need the face model's landmarks, which are not stored today.</li></ul></div>`,
   });
 }

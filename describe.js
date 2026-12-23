@@ -76,7 +76,7 @@
       const change = (s) => { s = s.trim(); if (!s) return; const n = parse(s), only = /^only/i.test(s); if (/film|movie|video/i.test(s)) r.kind = 'film'; else if (n.kind === 'collage') r.kind = 'collage'; if (n.len !== 8) r.len = n.len; if (n.mood) r.mood = n.mood; if (n.silent) r.silent = true; n.no.forEach((x) => { r.yes = r.yes.filter((y) => y !== x); if (!r.no.includes(x)) r.no.push(x); }); n.yes.forEach((x) => { if (only) r.yes = r.yes.filter((y) => y.kind !== x.kind); if (!r.yes.includes(x)) r.yes.push(x); }); r.ask = n.ask; make(r); };
       $$('[data-s]', dev).forEach((b) => b.onclick = () => change(b.dataset.s)); const t = $('textarea', dev); $('[data-a=ref]', dev).onclick = () => change(t.value); t.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); change(t.value); } };
       $('[data-a=back]', dev).onclick = ask; $('[data-a=save]', dev).onclick = () => toast(dev, 'Saved to your library');
-      dev.onclick = (e) => { if (e.target.closest('[data-a=music]')) musicSheet(dev, { hint: song, onClose: play }); };
+      dev.onclick = (e) => { if (e.target.closest('[data-a=music]')) musicSheet(dev, { saved: true, hint: song, onClose: play }); };
     };
     ask(); return () => { alive = false; clean(); };
   };
@@ -85,7 +85,6 @@
     lead: 'Write what you want in a few words and Gallery makes it. The words it understood stay on screen, so you can take one away or add another.',
     variants: [['ask', 'Type it', 'Try your own words too: Biscuit, Anna, Ben, dogs, food, snow, water, cities, Iceland, New York, seasons and years are in the samples.'], ['siri', 'Ask Siri', 'The same request by voice, from anywhere on the iPhone. The voice is acted out.']],
     notes: `<div><h2>What to judge</h2><ul><li>Do you trust it more when it shows the words it understood?</li><li>Is changing the result with another sentence easier than sliders?</li><li>Own page, or the first thing in Create?</li></ul></div>
-      <div><h2>My suggestion</h2><p>Let the server do it, the same way for web, iPhone and Android: it matches people, places and dates by name, and gives the rest to the content search Gallery already has. That needs no language model, so it works on every server. Add the phone's own model and Siri later, for freer sentences.</p></div>
       <div><h2>What it takes</h2><ul><li><b>Everywhere:</b> one new endpoint that turns a sentence into a recipe: photos, title, pace and music. The words have to be known in each language.</li><li><b>iPhone:</b> Apple's on-device model can fill in the same recipe, on phones with Apple Intelligence. Siri needs an App Intent.</li><li><b>Android:</b> Gemini Nano can too, on a short list of recent phones.</li><li><b>Web:</b> Chrome on a computer has a built-in model, Safari and Firefox do not. An admin could connect a model of their own, such as Ollama, instead. Nothing should go to a cloud service unless the admin sets that up.</li></ul></div>`,
   });
 }

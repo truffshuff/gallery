@@ -1,0 +1,85 @@
+// Where each idea stands. Add a pull request to `work` when it opens: the page asks GitHub whether it is open or merged.
+// A decision: q the question, is what was chosen, by "decided" (built or agreed) or "proposed" (still open), why, and what else there is.
+// `v` names the version of this page that shows it.
+window.STATUS = {
+  editor: {
+    work: [],
+    choices: [
+      { q: 'Which editor opens first?', is: 'One tap first', v: 'simple', by: 'proposed', why: 'Someone who never edits gets a better photo in two taps.', or: [['Everything open', 'pro', 'Too much for a first visit. A button on wide screens opens it.'], ['On the photo', 'touch', 'Quick once you know it, but nobody finds it alone. It could be an extra gesture.']] },
+      { q: 'How are effects and stickers kept?', is: 'As a new copy of the photo', by: 'proposed', why: 'The stored edits and sync stay as they are, so older apps keep working.', or: [['As an edit you can undo', '', 'Nicer, but every app has to learn it first.'], ['Only in Create', '', 'Keeps the editor calm, but fewer people would find them.']] },
+    ],
+  },
+  create: {
+    work: [],
+    choices: [
+      { q: 'What do you choose first?', is: 'A moment', v: 'photos', by: 'proposed', why: 'Gallery already knows trips, people, pets and themes, so the first tap can show finished results.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
+      { q: 'Where does Create live?', is: 'A button in Library and in the selection bar', by: 'proposed', why: 'The bottom bar has five places at most, and they are taken.', or: [['Its own tab', '', 'Easier to find, but something else has to leave the bar.'], ['A plus button on Photos', '', 'Always there, also when you only want to look.']] },
+      { q: 'Which music can a saved film have?', is: 'Gallery’s own loops, or a song file you own', by: 'proposed', why: 'The music becomes part of the file, and streaming services do not allow that.', or: [['No music in the file', '', 'Add it in the app you share to.']] },
+    ],
+  },
+  memories: {
+    work: [
+      { pr: 1519, t: 'Five new kinds of memories', s: 'People and places over the years, back in the day, random days and places' },
+      { at: 'https://github.com/truffshuff/gallery/tree/feat/recaps', state: 'Being tested', t: 'Recaps', s: 'Every past year and all time, on the web, iPhone and Android' },
+      { at: 'https://github.com/truffshuff/gallery/tree/feat/recap-music', state: 'Being built', t: 'Music for recaps', s: 'Follows after the recaps' },
+    ],
+    choices: [
+      { q: 'Which years get a recap?', is: 'Every past year, and one for all time', v: 'recap', by: 'decided', why: 'There is something to open from the first day.', or: [['Only last year, each December', '', 'More of an event, but new users wait up to a year.'], ['Any dates you choose', '', 'A summer or a school year. It could be added later.']] },
+      { q: 'How much is in a recap?', is: 'Everything there is something to say about', v: 'recap', by: 'decided', why: 'Pages with nothing to show are left out by themselves.', or: [['The six best pages', '', 'Under half a minute, but which six?'], ['You choose the parts', 'bold', 'Edit in the big type recap shows how that could work.']] },
+      { q: 'When is it counted?', is: 'When you open it', by: 'decided', why: 'It is right after photos are added or deleted, and nothing is stored.', or: [['Every night', '', 'Opens faster in a huge library, but can be out of date.']] },
+      { q: 'Which recap is built first?', is: 'Page by page', v: 'recap', by: 'decided', why: 'It has room for every number.', or: [['Big type, one short film', 'bold', 'Better for sharing. It could follow as the version you send.']] },
+      { q: 'How does a memory play?', is: 'Living collage', v: 'living', by: 'proposed', why: 'Similar photos share a page, so it is never the same photo five times.', or: [['Film', 'film', 'As a button on any memory.'], ['Scrapbook', 'scrap', 'As a style in Create.'], ['As today', 'list', 'Stays for anyone who turns off motion.']] },
+      { q: 'Does music start by itself?', is: 'No. It is off until you pick some, then remembered', by: 'decided', why: 'You may be watching in company, or in bed.', or: [['On from the start', '', 'More of a show, and a surprise in a quiet room.'], ['Ask the first time', 'bold', 'The big type recap asks before it begins.']] },
+      { q: 'What about Spotify, Apple Music and the others?', is: 'Whatever is already playing carries on', v: 'recap', by: 'proposed', why: 'It works with every music app, with no account to connect. The table below has each service.', or: [['A song file from your device', '', 'Next to be built.'], ['Pick from Apple Music', '', 'Possible for subscribers. The project needs an Apple key, and Apple’s rules leave doubt. Try it in the music list.'], ['Pick from Spotify', '', 'Its rules forbid it under a slideshow.']] },
+    ],
+  },
+  creations: {
+    work: [],
+    choices: [
+      { q: 'Who decides what is made?', is: 'A fixed set of rules you switch on and off', v: 'feed', by: 'proposed', why: 'It works from the first day and needs no explaining.', or: [['Rules you write yourself', 'rules', 'Powerful. Better added later, if people ask.']] },
+      { q: 'Where do creations show up?', is: 'In the memories row', by: 'proposed', why: 'People already look there.', or: [['On their own page', 'feed', 'Room for more, but one more place to visit.'], ['As a notification', '', 'Hard to miss, and quickly too much.']] },
+      { q: 'When is the file made?', is: 'When you tap Save', by: 'proposed', why: 'Suggestions you ignore take almost no space.', or: [['Right away', '', 'Saving is instant, but unused films fill the disk.']] },
+    ],
+  },
+  describe: {
+    work: [],
+    choices: [
+      { q: 'What understands the sentence?', is: 'Your own Gallery server', v: 'ask', by: 'proposed', why: 'It matches people, places and dates by name and gives the rest to the search Gallery already has. No language model, so it works on every server and in every app.', or: [['The phone’s own model', 'siri', 'Freer sentences, and Siri. Only on phones with Apple Intelligence or Gemini Nano.'], ['A model the admin connects', '', 'For example Ollama at home. Works on the web too, but someone has to run it.'], ['A cloud service', '', 'The best at language, but your words leave the house. Only if the admin sets it up.']] },
+      { q: 'Where is the box?', is: 'At the top of Create', by: 'proposed', why: 'It is another way to start the same thing.', or: [['On its own page', 'ask', 'More visible, but one more place to visit.'], ['In Search', '', 'You already type there. Easy to mix up with looking for photos.']] },
+    ],
+  },
+  search: {
+    work: [{ pr: 1523, t: 'Search the page you are on', s: 'Map, albums in a Space, memories, shared links, partners, folders and albums on the device' }],
+    choices: [
+      { q: 'What does Search do on the map?', is: 'It searches the map', v: 'here', by: 'decided', why: 'You stay where you are. Clearing it takes you back.', or: [['Opens the main search', 'now', 'What it did before.']] },
+      { q: 'And a word that is not a place, like “dog”?', is: 'The app offers “Search everywhere”', by: 'decided', why: 'The apps can match places by themselves.', or: [['Show the dogs on the map', 'here', 'As on this page. It needs a change on the server first.']] },
+      { q: 'What about pages the server cannot search yet?', is: 'They still open the main search', by: 'decided', why: 'Trash, a partner’s photos, photos in an album on the device, and the locked folder.', or: [['Hide Search there', '', 'Honest, but the button comes and goes.'], ['Teach the server', '', 'The real fix, one page at a time.']] },
+    ],
+  },
+  widgets: {
+    work: [{ pr: 1441, t: 'Home and Lock Screen widgets', s: 'Already being built by Deeds67, for iPhone and Android' }],
+    choices: [
+      { q: 'A new set of widgets?', is: 'No, add ideas to the work already going on', by: 'proposed', why: 'Two sets would only compete.', or: [['Build these separately', 'home', 'Only for parts that work leaves out.']] },
+      { q: 'What comes first?', is: 'Widgets that need nothing new on the server', v: 'home', by: 'proposed', why: 'Memories with collages, a person or pet, the Lock Screen ones, and a heart and shuffle on the random photo.', or: [['Live Activities', 'live', 'Next: backup and films, which the phone can update by itself.'], ['Shared events', 'live', 'Last: they need Apple’s push service and a relay run by the project.']] },
+      { q: 'And the Mac?', is: 'Show the iPhone’s widgets there', v: 'mac', by: 'proposed', why: 'No Mac app to build.', or: [['A Mac app', '', 'Also for people without an iPhone, but a project of its own.']] },
+    ],
+  },
+};
+{
+  const TALK = 'https://github.com/open-noodle/gallery/discussions/1517', known = new Map();
+  // GitHub allows 60 questions an hour from one address, so an answer is kept for ten minutes.
+  const ask = (pr) => known.get(pr) || known.set(pr, (async () => {
+    const key = 'pr' + pr, old = JSON.parse(sessionStorage.getItem(key) || 'null'); if (old && Date.now() - old.at < 6e5) return old.s;
+    const r = await fetch(`https://api.github.com/repos/open-noodle/gallery/pulls/${pr}`); if (!r.ok) throw r.status; const p = await r.json();
+    const s = p.merged_at ? 'Merged' : p.state === 'closed' ? 'Closed' : p.draft ? 'Draft' : 'Open'; sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), s })); return s;
+  })().catch(() => '')).get(pr);
+  const go = (n, v) => v ? `<button class="see" data-go="${v}">${n}</button>` : `<b>${n}</b>`;
+  // `open(version)` shows a version of the idea.
+  window.showStatus = (el, idea, open) => {
+    const { work, choices } = STATUS[idea.id];
+    el.innerHTML = `<div class="work"><h2>In the app</h2>${work.length ? `<ul>${work.map((w) => `<li><a href="${w.pr ? `https://github.com/open-noodle/gallery/pull/${w.pr}` : w.at}"><b>${w.t}</b>${w.pr ? ` <span class="num">#${w.pr}</span>` : ''}</a> <span class="st" ${w.pr ? `data-pr="${w.pr}"` : ''}>${w.state || 'Pull request'}</span><small>${w.s}</small></li>`).join('')}</ul>` : '<p>Not started. This one is only a prototype so far.</p>'}</div>
+      <div class="picks"><h2>Choices</h2><p class="mut">Decided means built that way or agreed. Proposed is still open: <a href="${TALK}">say what you think</a>.</p>${choices.map((c) => `<article><h3>${c.q}</h3><div class="was"><span class="st ${c.by}">${c.by === 'decided' ? 'Decided' : 'Proposed'}</span><p>${go(c.is, c.v)}. ${c.why}</p></div><ul>${c.or.map(([n, v, why]) => `<li>${go(n, v)}. ${why}</li>`).join('')}</ul></article>`).join('')}</div>`;
+    $$('[data-go]', el).forEach((b) => b.onclick = () => open(b.dataset.go));
+    $$('[data-pr]', el).forEach(async (s) => { const is = await ask(s.dataset.pr); if (is) { s.textContent = is; s.classList.add(is.toLowerCase()); } });
+  };
+}

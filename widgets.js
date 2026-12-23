@@ -75,7 +75,6 @@
       ['mac', 'Mac', 'The same widgets on the desktop. The running backup sits in the menu bar: click it.'],
     ],
     notes: `<div><h2>What to judge</h2><ul><li>Which two would you put on your own Home Screen?</li><li>Is a heart on a widget handy, or too easy to tap by accident?</li><li>Is a wedding or a party worth a Live Activity, or is a notification enough?</li></ul></div>
-      <div><h2>My suggestion</h2><p>Start with the widgets that need no new server work: a Memories widget with collages, a person or pet, the Lock Screen ones, and a heart and a shuffle button on the random photo. Then Live Activities for backup and films. Shared events last.</p></div>
       <div><h2>What it takes</h2><ul><li>Both native apps already have two widgets, Random photo and Memories. The rest here is new.</li><li>On iPhone, a backup you start already runs as the kind of task iOS shows progress for. A Live Activity of our own adds photos, words and buttons.</li><li>Backup and film run on the phone, so the phone can update them. A shared event changes on the server, which needs Apple’s push service. A self-hosted server cannot reach that without a relay run by the project.</li><li>A Mac near your iPhone can show the iPhone’s widgets, and from macOS 26 its Live Activities, without a Mac app. Widgets for people without an iPhone need a Mac app first.</li><li>Android has no Live Activities, but Android 16 has progress notifications that do the same job, and its widgets can get the same new kinds.</li></ul></div>`,
   });
 }
