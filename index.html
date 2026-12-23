@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery creative prototypes</title>
+<meta name="claude:search" content="Interactive prototypes for a photo gallery app: a photo and video editor with sliders, filters and stickers, a guided Create flow for collages and films, new ways to play memories with a year recap, automatic creations with rules, and search on a map. People tap through each idea in a phone or web frame and switch between versions to compare them.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <b>Gallery prototypes</b>
+  <nav id="nav" aria-label="Ideas"></nav>
+</header>
+<main>
+  <section class="intro">
+    <div><h1 id="title">Editor</h1><p id="lead"></p></div>
+    <div class="switches">
+      <div class="seg" id="variants" role="group" aria-label="Version"></div>
+      <div class="seg" id="devices" role="group" aria-label="Screen"></div>
+    </div>
+  </section>
+  <p class="hint" id="hint"></p>
+  <div class="stage"><div class="dev phone" id="dev"></div></div>
+  <section class="notes" id="notes"></section>
+  <p class="foot">Sample photos from Lorem Picsum (Unsplash). Names, places, dates and counts are made up. Nothing here talks to a server, and photos you open stay in your browser.</p>
+</main>
+<script src="photos.js"></script>
+<script src="map-data.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script src="editor.js"></script>
+<script src="create.js"></script>
+<script src="memories.js"></script>
+<script src="creations.js"></script>
+<script src="search.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
