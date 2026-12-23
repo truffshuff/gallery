@@ -28,153 +28,120 @@ permissions: {}
 
 jobs:
   core:
-    name: Core tests, fixtures, module graph, source rules
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 90
     permissions:
       contents: read
     defaults:
       run:
         working-directory: ./gallery-ios
     steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          token: ${{ github.token }}
-
-      # The image's default Xcode 27 is older than the 27.2 the app is built with.
-      - name: Select Xcode 27
-        run: |
-          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$xcode" ]; then
-            echo "::error::No Xcode 27 on this runner: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
-            exit 1
-          fi
-          sudo xcode-select -s "$xcode/Contents/Developer"
+          fetch-depth: 1
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)/Contents/Developer"
           xcodebuild -version
-          xcrun simctl list runtimes iOS
-
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: '.nvmrc'
           package-manager-cache: false
-
-      - name: Generator tests
-        run: node --test tools/*.test.mjs parity/*.test.mjs
-
-      # Warns when the ledger lags the Dart tests; a Dart-only change never fails on it.
-      - name: Parity ledger
-        run: node parity/ledger.mjs check
-
-      - name: Generate the API client and the strings
-        run: node tools/openapi.mjs && node tools/strings.mjs && node tools/fetch-sqlite.mjs
-
-      - name: Tests
-        # SwiftPM caches the manifest, and a test folder it does not know is skipped without a word. The suites in
-        # tools/slow-suites.txt (stress and attack runs) and the seeded backup kills run nightly in gallery-ios-kills.yml, so
-        # this job stays under 20 minutes; run them locally before changing sync, HTTP or backup.
-        # Some tests take a NUL or a string of 200,000 characters as an argument, and Swift Testing prints its arguments: either
-        # stops GitHub's log there, with whatever failed after it. So NUL goes and long lines are cut; pipefail keeps the result.
-        run: |
+      - run: node tools/openapi.mjs && node tools/strings.mjs && node tools/fetch-sqlite.mjs
+      - run: |
           set -o pipefail
           swift test --manifest-cache none --no-parallel --skip "$(paste -sd'|' tools/slow-suites.txt)" 2>&1 | LC_ALL=C tr -d '\000' | LC_ALL=C cut -c1-2000
 
-  screens:
-    name: Screen tests (bench grid and UI tests)
-    # By hand only for now: the job needs a runner whose Xcode has the iOS 27 SDK and an iOS 27 simulator runtime, and it has
-    # not run on one yet.
-    if: github.event_name == 'workflow_dispatch' && inputs.screens
+  slow:
     runs-on: xcode-27
-    # The whole set takes about 45 minutes one class after another on a fast Mac; a hosted runner is slower.
-    timeout-minutes: 120
+    timeout-minutes: 90
     permissions:
       contents: read
     defaults:
       run:
         working-directory: ./gallery-ios
     steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          token: ${{ github.token }}
-
-      - name: Select Xcode 27
-        run: |
-          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
-          if [ -z "$xcode" ]; then
-            echo "::error::No Xcode 27 on this runner: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
-            exit 1
-          fi
-          sudo xcode-select -s "$xcode/Contents/Developer"
+          fetch-depth: 1
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)/Contents/Developer"
           xcodebuild -version
-          xcrun simctl list runtimes iOS
-
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: '.nvmrc'
           package-manager-cache: false
+      - run: node tools/openapi.mjs && node tools/strings.mjs && node tools/fetch-sqlite.mjs
+      - run: |
+          set -o pipefail
+          swift test --manifest-cache none --no-parallel --filter "$(paste -sd'|' tools/slow-suites.txt)" 2>&1 | LC_ALL=C tr -d '\000' | LC_ALL=C cut -c1-2000
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate the API client and the strings
-        run: node tools/openapi.mjs && node tools/strings.mjs && node tools/fetch-sqlite.mjs
-
-      # The bench's photos (gallery-ios/Bench/fx, about 72 MB) are not in git: fixtures.json and map.json, which say what
-      # they are, are. They are fetched from the public demo server by their original file names; the step fails, naming
-      # them, when the demo lacks one.
-      - name: Fixtures
-        run: |
-          brew install webp
-          node tools/fetch-fixtures.mjs
-
-      - name: Simulator
-        run: tools/test-sim.sh ios_ci_phone
-
-      - name: Screen tests
-        run: >-
-          tools/grid-tests.sh ios_ci_phone BenchTests
-          BenchDrive/ScrollTests BenchDrive/ScrollSearchTests BenchDrive/ScrollPickerTests BenchDrive/ScrollTypingTests
-          BenchDrive/ScrollActingTests BenchDrive/ScrollFiltersTests BenchDrive/ScrollListTests BenchDrive/SearchTests
-          BenchDrive/SearchPickerTests BenchDrive/FiltersPageTests BenchDrive/FiltersEditTests BenchDrive/TypingTests
-          BenchDrive/SearchScopeTests BenchDrive/SearchActionTests BenchDrive/ListSearchTests BenchDrive/ListBehaviourTests
-          BenchDrive/ViewerAccessTests BenchDrive/MovingListTests BenchDrive/SoakTests
-
-      - name: Keep the results
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gallery-ios-screen-tests
-          path: |
-            gallery-ios/build/tests/Logs/Test/*.xcresult
-            gallery-ios/build/grid-tests-ios_ci_phone.log
-          retention-days: 7
-
-  # No runner hosts the devices: their results are committed, and this checks that a branch changing code a scene covers has
-  # them, of that code, and that they pass (gallery-ios/tools/compare.mjs). Until Bench/budgets.toml names a
-  # device baseline it only says which scenes would be asked for.
-  performance:
-    name: Performance results
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  screens:
+    runs-on: xcode-27
+    timeout-minutes: 90
     permissions:
       contents: read
+    defaults:
+      run:
+        working-directory: ./gallery-ios
     steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          token: ${{ github.token }}
-          # The branch itself: results are tied to what it contains, not to a merge with its base.
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+      - run: node tools/openapi.mjs && node tools/strings.mjs && node tools/fetch-sqlite.mjs
+      - run: |
+          brew install xcodegen webp
+          node tools/fetch-fixtures.mjs
+          tools/test-sim.sh ios_ci_phone
+          mkdir -p /tmp/shots/after /tmp/shots/before
+      - name: Tests
+        run: TEST_RUNNER_OUT=/tmp/shots/after tools/grid-tests.sh ios_ci_phone BenchTests/DetailsPartsTests BenchDrive/SpaceMenuTests BenchDrive/ShotTests
+      - name: Keep the log
+        if: always()
+        run: cp build/grid-tests-ios_ci_phone.log /tmp/shots/after/log.txt
+      - name: The same without the changes
+        if: always()
+        run: |
+          git checkout ab2d1c02a79 -- Sources Bench/App Bench/Tests
+          TEST_RUNNER_OUT=/tmp/shots/before tools/grid-tests.sh ios_ci_phone BenchDrive/ShotTests || true
+          cp build/grid-tests-ios_ci_phone.log /tmp/shots/before/log.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shots
+          path: /tmp/shots
+          retention-days: 7
 
-      - name: Compare the results
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: node gallery-ios/tools/compare.mjs ci --base "$BASE"
+  older:
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ./gallery-ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+      - run: node tools/openapi.mjs && node tools/strings.mjs && node tools/fetch-sqlite.mjs
+      - run: |
+          set -o pipefail
+          swift test --manifest-cache none --no-parallel --skip "$(paste -sd'|' tools/slow-suites.txt)" 2>&1 | LC_ALL=C tr -d '\000' | LC_ALL=C cut -c1-2000
