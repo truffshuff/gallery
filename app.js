@@ -3,7 +3,7 @@
   let idea = IDEAS[0], variant, device = 'phone', stop;
   const seg = (el, items, on, pick) => { el.innerHTML = items.map(([k, l]) => `<button data-v="${k}" aria-pressed="${k === on}" class="${k === on ? 'on' : ''}">${l}</button>`).join(''); $$('button', el).forEach((b) => b.onclick = () => pick(b.dataset.v)); };
   const show = () => {
-    stop?.(); const v = idea.variants.find((x) => x[0] === variant) || idea.variants[0]; variant = v[0];
+    stop?.(); Music.stop(); const v = idea.variants.find((x) => x[0] === variant) || idea.variants[0]; variant = v[0];
     if (small.matches) device = 'phone';
     const d = dev.cloneNode(false); $('#dev').replaceWith(d); d.className = 'dev ' + device;
     $('#title').textContent = idea.title; $('#lead').textContent = idea.lead; $('#hint').innerHTML = `${v[2]} <button class="goFull">Fill the screen</button>`; $('#notes').innerHTML = idea.notes;

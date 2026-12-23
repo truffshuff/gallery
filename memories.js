@@ -109,6 +109,7 @@
   const shelf = () => `<div class="fill" style="background:var(--page,#0b0c0e);overflow:auto;padding:64px 16px 40px;color:#fff"><h3 style="font-size:32px;letter-spacing:-.03em;margin:0 0 18px;font-weight:700">Recaps</h3><button data-y="all" style="display:block;position:relative;width:100%;height:190px;border-radius:20px;overflow:hidden;color:#fff;text-align:left;margin-bottom:10px">${['p1062', 'p1035', 'p164', 'p401'].map((k, i) => img(k, `style="position:absolute;left:${i * 25}%;top:0;width:25%;height:100%;object-fit:cover"`)).join('')}<span class="fill" style="background:linear-gradient(#0000 30%,#000c)"></span><b style="position:absolute;left:18px;bottom:16px;font-size:30px;letter-spacing:-.03em;line-height:1.1">All time<small style="display:block;font-size:15px;font-weight:600;letter-spacing:0;margin-top:4px">10,796 photos since 2009</small></b></button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.entries(YEARS).sort((a, b) => b[0] - a[0]).map(([n, y]) => `<button data-y="${n}" style="position:relative;height:200px;border-radius:20px;overflow:hidden;color:#fff;text-align:left;background:${y.c}">${img(y.cover[0], 'style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"')}<span class="fill" style="background:linear-gradient(#0000 40%,${y.c})"></span><b style="position:absolute;left:16px;bottom:14px;font-size:34px;letter-spacing:-.04em;line-height:1">${n}<small style="display:block;font-size:14px;font-weight:600;letter-spacing:0;margin-top:6px">${y.n.toLocaleString('en')} photos</small></b></button>`).join('')}</div></div>`;
 
   const mount = (dev, variant, device) => {
+    if (EXTRA[variant]) return EXTRA[variant](dev, device);
     let m = 'trip', year = null, i = 0, list, t0 = 0, held = 0, raf, film, alive = true;
     dev.innerHTML = '<div class="story"></div>';
     const el = $('.story', dev);
@@ -118,11 +119,11 @@
       const mem = SET[m]; el.classList.toggle('wide', variant === 'film');
       list = variant === 'film' ? mem.p.map(() => ({})) : pages[variant](mem, year);
       const sw = variant === 'recap' ? `<button class="pill" data-a="shelf" style="min-height:36px;padding:0 14px;font-size:14px;background:#0007;text-shadow:none;color:#fff">All recaps</button>` : `<button class="pill" data-a="other" style="min-height:36px;padding:0 14px;font-size:14px;background:#0007;text-shadow:none;color:#fff">${m === 'trip' ? 'Biscuit' : 'Iceland'}</button>`;
-      el.innerHTML = `<div class="prog">${list.map(() => '<i></i>').join('')}</div><div class="shead"><span>${variant === 'recap' || variant === 'living' || variant === 'scrap' || variant === 'film' ? '' : `<b>${mem.n}</b><small>${mem.s}</small>`}</span>${sw}${btn('hold', 'pause', 'Pause')}</div><div class="at" style="position:absolute;inset:0"></div>`;
-      if (variant === 'film') film = Film($('.at', el), { photos: mem.p, title: mem.n, sub: mem.s, secs: 3, onShot: (n) => { i = n; t0 = performance.now(); bars(); } });
-      show(); tick();
+      el.innerHTML = `<div class="prog">${list.map(() => '<i></i>').join('')}</div><div class="shead"><span>${variant === 'recap' || variant === 'living' || variant === 'scrap' || variant === 'film' ? '' : `<b>${mem.n}</b><small>${mem.s}</small>`}</span>${musicPill()}${sw}${btn('hold', 'pause', 'Pause')}</div><div class="at" style="position:absolute;inset:0"></div>`;
+      if (variant === 'film') film = Film($('.at', el), { photos: mem.p, title: mem.n, sub: mem.s, secs: secs(), onShot: (n) => { i = n; t0 = performance.now(); bars(); } });
+      musicName(el); show(); tick();
     };
-    const secs = () => variant === 'film' ? 3 : SECS;
+    const secs = () => Music.fit(variant === 'film' ? 3 : SECS);
     const bars = () => $$('.prog i', el).forEach((b, j) => b.style.setProperty('--w', j < i ? '100%' : '0%'));
     const show = () => {
       t0 = performance.now(); bars(); if (film) return;
@@ -133,12 +134,12 @@
     };
     const go = (d) => { if (!list) return; const n = i + d; if (n < 0) return show(); if (film) return film.go(n % list.length); if (n >= list.length) { i = 0; return show(); } i = n; show(); };
     const tick = () => { if (!alive || !list) return; const k = (performance.now() - t0) / 1000 / secs(), b = $$('.prog i', el)[i]; if (!held && b) { b.style.setProperty('--w', Math.min(100, k * 100) + '%'); if (k >= 1 && !film && !list[i].stay) go(1); } raf = requestAnimationFrame(tick); };
-    const hold = (on) => { if (on === !!held) return; if (on) held = performance.now(); else { t0 += performance.now() - held; held = 0; } film?.set(!on); $$('.pg,.pg *', el).forEach((e) => e.style.animationPlayState = on ? 'paused' : ''); const b = $('[data-a=hold]', el); if (b) b.innerHTML = I[on ? 'play' : 'pause']; };
+    const hold = (on) => { if (on === !!held) return; if (on) held = performance.now(); else { t0 += performance.now() - held; held = 0; } film?.set(!on); Music.pause(on); $$('.pg,.pg *', el).forEach((e) => e.style.animationPlayState = on ? 'paused' : ''); const b = $('[data-a=hold]', el); if (b) b.innerHTML = I[on ? 'play' : 'pause']; };
     let down, long = false, timer;
     const pd = (e) => { if (!list || e.target.closest('button')) return; down = e.clientX; long = false; timer = setTimeout(() => { long = true; hold(true); }, 220); };
     const pu = (e) => { if (down == null) return; clearTimeout(timer); const b = el.getBoundingClientRect(); if (long) hold(false); else { hold(false); go(e.clientX - b.left < b.width * .32 ? -1 : 1); } down = null; };
     el.addEventListener('pointerdown', pd); addEventListener('pointerup', pu);
-    const click = (e) => { const y = e.target.closest('[data-y]')?.dataset.y; if (y) { year = y; start(); return; } const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'hold') hold(!held); if (a === 'other') { hold(false); m = m === 'trip' ? 'dog' : 'trip'; start(); } if (a === 'shelf') { hold(false); year = null; start(); } if (a === 'poster') toast(dev, 'Poster saved to your library'); };
+    const click = (e) => { const y = e.target.closest('[data-y]')?.dataset.y; if (y) { year = y; start(); return; } const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'hold') hold(!held); if (a === 'other') { hold(false); m = m === 'trip' ? 'dog' : 'trip'; start(); } if (a === 'shelf') { hold(false); Music.stop(); year = null; start(); } if (a === 'music') { hold(true); Music.pause(false); musicSheet(dev, { hint: variant === 'recap' ? 'finish' : m === 'dog' ? 'stars' : 'daylight', onClose: () => { musicName(el); hold(false); if (film) start(); else show(); } }); } if (a === 'poster') toast(dev, 'Poster saved to your library'); };
     el.addEventListener('click', click);
     const key = (e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }; addEventListener('keydown', key);
     start();
@@ -147,16 +148,19 @@
 
   IDEAS.push({
     id: 'memories', title: 'Memories', mount,
-    lead: 'The same memories, played five ways. Tap the right side for the next page, the left side to go back, and hold to pause.',
+    lead: 'The same memories, shown eight ways. Tap the right side for the next page, the left side to go back, and hold to pause.',
     variants: [
       ['list', 'Today', 'Roughly how it plays now: one photo after another.'],
       ['living', 'Living collage', 'Similar photos share a page, layouts change with the photos, everything moves a little.'],
       ['film', 'Film', 'The memory plays as a short film with a title and slow camera moves.'],
       ['scrap', 'Scrapbook', 'Prints on paper with handwritten notes. The notes are photo descriptions, where there are any.'],
-      ['recap', 'Year recap', 'Every past year is ready from the first day, and one recap for all time. Pick one to play it.'],
+      ['row', 'Memory row', 'The row above your photos: every memory has its own shape, the recap is wide, and there is a puzzle to play.'],
+      ['moments', 'Moments', 'Days worth a name. Gallery suggests them, you add or dismiss, and tapping one plays it.'],
+      ['bold', 'Big type recap', 'A recap as one short film, cut to the beat. At the end you choose a poster. Edit leaves out a part or a person.'],
+      ['recap', 'Page by page recap', 'Every past year is ready from the first day, and one recap for all time. Pick one to play it.'],
     ],
-    notes: `<div><h2>What to judge</h2><ul><li>Which one would you watch to the end?</li><li>Should Gallery choose the style, or should you?</li><li>Is Scrapbook charming, or too much?</li><li>Which recap pages would you skip? With everything in, a full year is 17 or 18 pages and takes about a minute and a half.</li></ul></div>
-      <div><h2>My suggestion</h2><p>Make Living collage the default player and Year recap a new memory type each December, with a Recaps shelf on the Memories page for every past year and all time. Offer Film as a button on any memory. Keep Scrapbook as a style for collages in Create.</p></div>
-      <div><h2>What it takes</h2><ul><li>Living collage and Film can be drawn in the player from today's memories, so nothing new is stored and older apps keep working.</li><li>Grouping similar shots can use the image embeddings the server already has for duplicates.</li><li>A recap is counted when it is opened, so past years need no preparation and stay right when photos are added or deleted. A memory in December points to it. The colours can come from each photo's thumbhash. A page is left out when there is nothing to say: no places without locations, no faces without names, no cameras without camera details.</li></ul></div>`,
+    notes: `<div><h2>What to judge</h2><ul><li>Which one would you watch to the end?</li><li>Should Gallery choose the style, or should you?</li><li>Is Scrapbook charming, or too much?</li><li>Which recap: page by page with every number, or one short film in big type? Should music start by itself?</li><li>Which recap pages would you skip? With everything in, a full year is 17 or 18 pages and takes about a minute and a half.</li></ul></div>
+      <div><h2>My suggestion</h2><p>Make Living collage the default player and Year recap a new memory type each December, with a Recaps shelf on the Memories page for every past year and all time. Offer Film as a button on any memory. Keep Scrapbook as a style for collages in Create. Offer the big type recap as the version to share, because it works as a video.</p></div>
+      <div><h2>What it takes</h2><ul><li>Music: the five loops here are made by the page's own synth, so they can ship with Gallery without a licence. Each page change lands on a beat. Your own song stays on your device.</li><li>Living collage and Film can be drawn in the player from today's memories, so nothing new is stored and older apps keep working.</li><li>Grouping similar shots can use the image embeddings the server already has for duplicates.</li><li>A recap is counted when it is opened, so past years need no preparation and stay right when photos are added or deleted. A memory in December points to it. The colours can come from each photo's thumbhash. A page is left out when there is nothing to say: no places without locations, no faces without names, no cameras without camera details.</li></ul></div>`,
   });
 }

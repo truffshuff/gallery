@@ -56,7 +56,8 @@
     const flick = (im, list, fps) => { let i = 0; im.src = P(list[0]); const t = setInterval(() => im.src = P(list[++i % list.length]), 1000 / fps); stop.push(() => clearInterval(t)); };
 
     const home = () => {
-      clean(); picked = []; kind = null;
+      clean(); Music.stop(); picked = []; kind = null;
+      if (variant === 'templates') return shelves();
       const kinds = `<div class="cards">${KINDS.map((k) => `<button class="card" data-k="${k.id}"><span class="art">${art[k.id]}</span><span class="cap"><b>${k.n}</b><small>${k.s}</small></span></button>`).join('')}</div>`;
       const sets = `<div class="sets">${SETS.map(setCard).join('')}</div>`;
       dev.innerHTML = head('Create') + `<div class="body">${variant === 'photos' ? `<div class="sec" style="margin-top:4px">Start with a moment</div>${sets}<div class="sec">Or start with what to make</div>${kinds}` : `${kinds}<div class="sec" style="margin-top:0">Ready to go</div>${sets}<div style="height:24px"></div>`}</div>`;
@@ -64,6 +65,29 @@
       BURST($('.a-flip', dev), 'p1062', stop);
       $$('[data-k]', dev).forEach((b) => b.onclick = () => { kind = KINDS.find((k) => k.id === b.dataset.k); choose(); });
       $$('[data-set]', dev).forEach((b) => b.onclick = () => { const s = SETS[b.dataset.set]; if (variant === 'photos') { kindFor(s); } else { kind = KINDS[1]; picked = [...s.p]; opt.title = s.n; result(); } });
+    };
+    // Starting from a look: templates filled with your photos, and films about someone.
+    const ABOUT = [['Biscuit', ['p1062', 'p1025', 'p237', 'p659', 'p169'], 'stars'], ['Anna', ['p1011', 'p129', 'p660', 'p1043'], 'daylight'], ['Ben', ['p669', 'p177', 'p883', 'p961'], 'finish'], ['Sunsets', ['p390', 'p129', 'p128', 'p401'], 'sunday'], ['Good food', ['p488', 'p429', 'p292', 'p1080'], 'daylight']];
+    const shelves = () => {
+      dev.innerHTML = head('Create') + `<div class="body"><div class="sec" style="margin-top:4px">Collages</div><div class="tshelf">${TPL.map((t, i) => `<button data-tp="${i}"><span>${tplPage(t, SETS[i % 4].p)}</span>${t.n}</button>`).join('')}</div><div class="sec">Make a film about</div><div class="who">${ABOUT.map(([n, p], i) => `<button data-ab="${i}" class="${i > 2 ? 'txt' : ''}">${i > 2 ? '' : `<img src="${P(p[0])}" alt="">`}${n}</button>`).join('')}</div><div class="sec">Also</div><div class="cards">${KINDS.slice(2).map((k) => `<button class="card" data-k="${k.id}"><span class="art">${art[k.id]}</span><span class="cap"><b>${k.n}</b><small>${k.s}</small></span></button>`).join('')}</div></div>`;
+      BURST($('.a-flip', dev), 'p1062', stop);
+      $$('[data-k]', dev).forEach((b) => b.onclick = () => { kind = KINDS.find((k) => k.id === b.dataset.k); choose(); });
+      $$('[data-tp]', dev).forEach((b) => b.onclick = () => { const i = +b.dataset.tp; page(i, SETS[i % 4].p); });
+      $$('[data-ab]', dev).forEach((b) => b.onclick = () => { const [n, p, m] = ABOUT[b.dataset.ab]; kind = KINDS[1]; picked = [...p]; opt.title = n; opt.hint = m; Music.play(m); result(); });
+    };
+    // One template: tap a photo to change it, and the row below to change the look.
+    const page = (n, ks) => {
+      clean(); let hot = -1; ks = Array.from({ length: 6 }, (_, i) => ks[i % ks.length]);
+      dev.innerHTML = head(TPL[n].n, true, `${btn('shuffle', 'shuffle', 'Shuffle')}<button class="pill pri" data-a="save">Save</button>`) + `<div class="view" style="touch-action:auto"></div><div class="panel" style="padding-bottom:18px"><div class="tshelf low"></div></div>`;
+      const view = $('.view', dev), low = $('.low', dev);
+      const draw = () => {
+        const b = view.getBoundingClientRect(), w = Math.min(b.width - 32, (b.height - 20) * .8); $('h3', dev).textContent = TPL[n].n;
+        view.innerHTML = `<div class="paper" style="width:${w}px;height:${w / .8}px;border-radius:12px;overflow:hidden">${tplPage(TPL[n], ks)}</div>`;
+        $$('.tile', view).forEach((e) => { const i = +e.dataset.i; e.classList.toggle('on', i === hot); e.style.cursor = 'pointer'; e.onclick = () => { hot = hot === i ? -1 : i; draw(); }; });
+        low.innerHTML = hot < 0 ? TPL.map((t, i) => `<button data-tp="${i}" aria-label="${t.n}" aria-pressed="${i === n}" style="width:74px"><span style="border-radius:10px;margin:0;${i === n ? 'outline:3px solid var(--dpri)' : ''}">${tplPage(t, ks)}</span></button>`).join('') : LIB.map((k) => `<button data-p="${k}" aria-label="Use this photo" style="width:74px"><span style="border-radius:10px;margin:0"><img class="fill" style="position:static" src="${P(k)}" alt=""></span></button>`).join('');
+        $$('[data-tp]', low).forEach((x) => x.onclick = () => { const y = low.scrollLeft; n = +x.dataset.tp; draw(); low.scrollLeft = y; }); $$('[data-p]', low).forEach((x) => x.onclick = () => { ks[hot] = x.dataset.p; hot = -1; draw(); });
+      };
+      $('[data-a=back]', dev).onclick = home; $('[data-a=save]', dev).onclick = () => toast(dev, 'Saved to your library'); $('[data-a=shuffle]', dev).onclick = () => { ks.sort(() => Math.random() - .5); draw(); }; draw();
     };
     // Starting from a moment: every kind, already made from it.
     const kindFor = (s) => {
@@ -114,9 +138,10 @@
         wireShapes(draw); draw();
       } else if (kind.id === 'film') {
         let f; if (!['9:16', '16:9'].includes(opt.shape)) opt.shape = device === 'web' ? '16:9' : '9:16';
-        const draw = () => { f?.stop(); const [w, hh] = fit(R[opt.shape]); view.innerHTML = `<div class="paper" style="width:${w}px;height:${hh}px;border-radius:14px"><div></div></div>`; f = Film($('.paper>div', view), { photos: picked, title: opt.title || 'Good days', sub: 'June 2026', secs: opt.secs, onShot: (n) => $$('[data-n]', panel).forEach((o) => o.classList.toggle('on', +o.dataset.n === n)) }); $('#fl', panel).textContent = `${Math.round(opt.secs * picked.length)} seconds`; };
-        panel.innerHTML = `<div class="strip">${picked.map((k, i) => `<button data-n="${i}" aria-label="Go to shot ${i + 1}"><img src="${P(k)}" alt=""></button>`).join('')}</div><div class="row"><label>Pace</label>${[['Calm', 4.6], ['Steady', 3.2], ['Lively', 1.6], ['Quick', .8]].map(([l, v]) => `<button class="chip${opt.secs === v ? ' on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>${shapes()}<div class="row"><label>Length</label><span id="fl"></span></div>`;
+        const draw = () => { f?.stop(); const [w, hh] = fit(R[opt.shape]); view.innerHTML = `<div class="paper" style="width:${w}px;height:${hh}px;border-radius:14px"><div></div></div>`; f = Film($('.paper>div', view), { photos: picked, title: opt.title || 'Good days', sub: 'June 2026', secs: Music.fit(opt.secs), onShot: (n) => $$('[data-n]', panel).forEach((o) => o.classList.toggle('on', +o.dataset.n === n)) }); $('#fl', panel).textContent = `${Math.round(Music.fit(opt.secs) * picked.length)} seconds`; musicName(panel); };
+        panel.innerHTML = `<div class="strip">${picked.map((k, i) => `<button data-n="${i}" aria-label="Go to shot ${i + 1}"><img src="${P(k)}" alt=""></button>`).join('')}</div><div class="row"><label>Pace</label>${[['Calm', 4.6], ['Steady', 3.2], ['Lively', 1.6], ['Quick', .8]].map(([l, v]) => `<button class="chip${opt.secs === v ? ' on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>${shapes()}<div class="row"><label>Music</label>${musicPill()}</div><div class="row"><label>Length</label><span id="fl"></span></div>`;
         $$('[data-v]', panel).forEach((b) => b.onclick = () => { opt.secs = +b.dataset.v; $$('[data-v]', panel).forEach((o) => o.classList.toggle('on', o === b)); draw(); });
+        panel.onclick = (e) => { if (e.target.closest('[data-a=music]')) musicSheet(dev, { hint: opt.hint || 'daylight', onClose: draw }); };
         $$('[data-n]', panel).forEach((b) => b.onclick = () => f.go(+b.dataset.n));
         $('[data-a=shuffle]', dev).onclick = () => { picked.sort(() => Math.random() - .5); clean(); result(); };
         wireShapes(draw); draw(); stop.push(() => f.stop());
@@ -134,7 +159,7 @@
         panel.innerHTML = '<p class="mut" style="margin:6px 20px 10px;text-align:center">Drag across the photo. Gallery can suggest the pair: same place, years apart.</p>';
         $('[data-a=shuffle]', dev).onclick = () => { picked.reverse(); draw(); }; draw();
       }
-      $('[data-a=back]', dev).onclick = () => { if (kind.id === 'flip') picked = [...new Set(picked)]; choose(); };
+      $('[data-a=back]', dev).onclick = () => { if (kind.id === 'flip') picked = [...new Set(picked)]; if (variant === 'templates') return home(); Music.stop(); choose(); };
       $('[data-a=save]', dev).onclick = () => toast(dev, 'Saved to your library');
     };
     home();
@@ -146,10 +171,11 @@
     lead: 'A guided way to make something in three steps: choose, pick, adjust. Kept apart from the editor, because it makes something new.',
     variants: [
       ['kind', 'Start with a format', 'Choose what to make first, then the photos. The way Google Photos does it.'],
+      ['templates', 'Start with a look', 'Finished collages with your photos already in them, and films about someone. Tap a photo in a collage to change it.'],
       ['photos', 'Start with a moment', 'Choose a trip, pet or theme and see every format already made from it.'],
     ],
     notes: `<div><h2>What to judge</h2><ul><li>Which start feels lighter: format or moment?</li><li>Are the suggested sets good enough that you never pick photos by hand?</li><li>Which of the four formats would you really use?</li></ul></div>
       <div><h2>My suggestion</h2><p>Start with a moment. Gallery already knows trips, people, pets and themes from its memory rules, so the first tap can show finished results.</p></div>
-      <div><h2>What it takes</h2><ul><li>Collage and flipbook: small. One new server job makes the file and adds it as a normal photo or video.</li><li>Film: larger. The server already runs ffmpeg for video, but music needs tracks we may ship.</li><li>Create needs a home. The bar has five places at most, so a button in Library or in the selection bar fits better than a new tab.</li></ul></div>`,
+      <div><h2>What it takes</h2><ul><li>Turning a photo into a watercolour or a cartoon, as Google does, needs an image model. That is too heavy for most home servers, so it is left out here.</li><li>Collage and flipbook: small. One new server job makes the file and adds it as a normal photo or video.</li><li>Film: larger. The server already runs ffmpeg for video, and the music can be loops made for Gallery, so there is no licence to clear.</li><li>Create needs a home. The bar has five places at most, so a button in Library or in the selection bar fits better than a new tab.</li></ul></div>`,
   });
 }
