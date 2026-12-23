@@ -1,0 +1,41 @@
+import XCTest
+
+/// Throwaway: the pictures of the pull request.
+final class ShotTests: XCTestCase {
+  private var app = XCUIApplication()
+  override func setUp() { continueAfterFailure = true }
+  private func shot(_ name: String) {
+    let out = ProcessInfo.processInfo.environment["OUT"] ?? NSTemporaryDirectory()
+    try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(out)/\(name).png"))
+  }
+  private func tap(_ label: String) {
+    let found = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
+    _ = found.firstMatch.waitToExist(timeout: 10)
+    found.allElementsBoundByIndex.last(where: { $0.isHittable })?.tap()
+  }
+  private var field: XCUIElement { app.descendants(matching: .any).matching(identifier: "search-field").firstMatch }
+  private func clear(_ n: Int) { field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: n)) }
+
+  func testMap() {
+    app.launchArguments = ["-shell", "YES", "-bar", "photos,places,library,search", "-placesList", "YES"]
+    app.launchWhole()
+    tap("Places"); settleScreen(1); tap("Map"); settleScreen(10)
+    shot("ios-map-1")
+    tap("Search"); settleScreen(3); shot("ios-map-2-search")
+    field.typeText("portugl"); settleScreen(8); shot("ios-map-3-portugal")
+    clear(7); settleScreen(5); shot("ios-map-4-cleared")
+    field.typeText("dog"); settleScreen(4); shot("ios-map-5-dog")
+    app.descendants(matching: .any).matching(identifier: "map-search-everywhere").firstMatch.tap(); settleScreen(4); shot("ios-map-6-everywhere")
+  }
+
+  func testAlbums() {
+    app.launchArguments = ["-shell", "YES"]
+    app.launchWhole()
+    tap("Spaces")
+    let card = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Family'")).firstMatch
+    _ = card.waitToExist(timeout: 10); card.tap()
+    let all = app.buttons["all-albums"].firstMatch
+    _ = all.waitToExist(timeout: 15); all.tapWhenStill(); settleScreen(3); shot("ios-albums-1")
+    tap("Search"); settleScreen(2); field.typeText("hike"); settleScreen(2); shot("ios-albums-2")
+  }
+}
