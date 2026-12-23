@@ -57,10 +57,15 @@ window.STATUS = {
     ],
   },
   widgets: {
-    work: [{ pr: 1441, t: 'Home and Lock Screen widgets', s: 'Already being built by Deeds67, for iPhone and Android' }],
+    work: [
+      { pr: 1441, t: 'Nine widgets, for iPhone and Android', s: 'Batches 0, 1 and 2, built by Deeds67' },
+      { pr: 1415, t: 'Notifications', s: 'By Deeds67. The Inbox widget waits for this' },
+      { at: '', state: 'Not started', t: 'Places, and iPad’s extra-large size', s: 'Batch 4, marked “later”' },
+    ],
     choices: [
-      { q: 'A new set of widgets?', is: 'No, add ideas to the work already going on', by: 'proposed', why: 'Two sets would only compete.', or: [['Build these separately', 'home', 'Only for parts that work leaves out.']] },
-      { q: 'What comes first?', is: 'Widgets that need nothing new on the server', v: 'home', by: 'proposed', why: 'Memories with collages, a person or pet, the Lock Screen ones, and a heart and shuffle on the random photo.', or: [['Live Activities', 'live', 'Next: backup and films, which the phone can update by itself.'], ['Shared events', 'live', 'Last: they need Apple’s push service and a relay run by the project.']] },
+      { q: 'A new set of widgets?', is: 'No, add ideas to the work already going on', v: 'b1', by: 'proposed', why: 'Two sets would only compete.', or: [['Build ours separately', 'home', 'Only for parts that work leaves out.']] },
+      { q: 'What comes first?', is: 'Finish what is built', v: 'todo', by: 'proposed', why: 'Mostly checks on real phones, and nothing new to design.', or: [['New ideas', 'ideas', 'Guess the year and Then and now are the smallest.'], ['Live Activities', 'live', 'Backup and films, which the phone can update by itself.']] },
+      { q: 'A widget for a shared event?', is: 'Not for now', by: 'proposed', why: 'It needs Apple’s push service and a relay run by the project.', or: [['Build the relay', 'live', 'It could also serve notifications.']] },
       { q: 'And the Mac?', is: 'Show the iPhone’s widgets there', v: 'mac', by: 'proposed', why: 'No Mac app to build.', or: [['A Mac app', '', 'Also for people without an iPhone, but a project of its own.']] },
     ],
   },
