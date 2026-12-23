@@ -36,20 +36,35 @@ final class ShotTests: XCTestCase {
     album.press(forDuration: 0.9)
     settleScreen(2)
     shot("album-menu")
-    guard let hide = named("label == %@", "Hide from my timeline", timeout: 5) else { print("SHOTS no action"); return }
+    guard let hide = named("label == %@", "Hide this album from my timeline", timeout: 5) else { print(app.debugDescription); return XCTFail("no action") }
     hide.tap()
     settleScreen(3)
     shot("album-hidden")
     guard let again = named("identifier == 'space-album' AND label == %@", name) else { return XCTFail("the album went") }
-    print("SHOTS value \(String(describing: again.value))")
+    XCTAssertEqual(again.value as? String, "Hidden from your timeline", "marked as hidden")
     again.press(forDuration: 0.9)
     settleScreen(2)
     shot("album-menu-hidden")
-    let show = named("label == %@", "Show on my timeline", timeout: 5)
+    let show = named("label == %@", "Show this album in my timeline", timeout: 5)
     XCTAssertNotNil(show, "the menu offers to show it again")
     show?.tap()
     settleScreen(2)
     shot("album-shown-again")
+    guard let back = named("identifier == 'space-album' AND label == %@", name) else { return XCTFail("the album went") }
+    XCTAssertEqual(back.value as? String ?? "", "", "no longer marked hidden")
+    back.tap()
+    let menu = app.buttons["space-album-menu"].firstMatch
+    guard menu.waitToExist(timeout: 10) else { print(app.debugDescription); return XCTFail("no menu on the album's page") }
+    menu.tapWhenStill()
+    let mine = named("label == %@", "Hide this album from my timeline", timeout: 10)
+    settleScreen(2)
+    shot("page-menu")
+    guard let mine else { print(app.debugDescription); return XCTFail("no action on the album's page") }
+    mine.tap()
+    settleScreen(2)
+    shot("page-hidden")
+    menu.tapWhenStill()
+    XCTAssertNotNil(named("label == %@", "Show this album in my timeline", timeout: 10), "the page offers to show it again")
   }
 
   private func openDescription() -> XCUIElement? {
