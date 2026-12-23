@@ -21,7 +21,7 @@ window.STATUS = {
     work: [
       { pr: 1519, t: 'Five new kinds of memories', s: 'People and places over the years, back in the day, random days and places' },
       { at: 'https://github.com/truffshuff/gallery/tree/feat/recaps', state: 'Being tested', t: 'Recaps', s: 'Every past year and all time, on the web, iPhone and Android' },
-      { at: 'https://github.com/truffshuff/gallery/tree/feat/recap-music', state: 'Being built', t: 'Music for recaps', s: 'Follows after the recaps' },
+      { at: 'https://github.com/truffshuff/gallery/tree/feat/recap-music', state: 'Being built', t: 'Music for recaps', s: 'Five loops and a song of your own. Follows after the recaps' },
     ],
     choices: [
       { q: 'Which years get a recap?', is: 'Every past year, and one for all time', v: 'recap', by: 'decided', why: 'There is something to open from the first day.', or: [['Only last year, each December', '', 'More of an event, but new users wait up to a year.'], ['Any dates you choose', '', 'A summer or a school year. It could be added later.']] },
@@ -30,7 +30,7 @@ window.STATUS = {
       { q: 'Which recap is built first?', is: 'Page by page', v: 'recap', by: 'decided', why: 'It has room for every number.', or: [['Big type, one short film', 'bold', 'Better for sharing. It could follow as the version you send.']] },
       { q: 'How does a memory play?', is: 'Living collage', v: 'living', by: 'proposed', why: 'Similar photos share a page, so it is never the same photo five times.', or: [['Film', 'film', 'As a button on any memory.'], ['Scrapbook', 'scrap', 'As a style in Create.'], ['As today', 'list', 'Stays for anyone who turns off motion.']] },
       { q: 'Does music start by itself?', is: 'No. It is off until you pick some, then remembered', by: 'decided', why: 'You may be watching in company, or in bed.', or: [['On from the start', '', 'More of a show, and a surprise in a quiet room.'], ['Ask the first time', 'bold', 'The big type recap asks before it begins.']] },
-      { q: 'What about Spotify, Apple Music and the others?', is: 'Whatever is already playing carries on', v: 'recap', by: 'proposed', why: 'It works with every music app, with no account to connect. The table below has each service.', or: [['A song file from your device', '', 'Next to be built.'], ['Pick from Apple Music', '', 'Possible for subscribers. The project needs an Apple key, and Apple’s rules leave doubt. Try it in the music list.'], ['Pick from Spotify', '', 'Its rules forbid it under a slideshow.']] },
+      { q: 'What about Spotify, Apple Music and the others?', is: 'Whatever is already playing carries on, or pick a song file of your own', v: 'recap', by: 'decided', why: 'It works with every music app, with no account to connect. The table below has each service.', or: [['Pick from Apple Music', '', 'Possible for subscribers. The project needs an Apple key, and Apple’s rules leave doubt. Try it in the music list.'], ['Pick from Spotify', '', 'Its rules forbid it under a slideshow.']] },
     ],
   },
   creations: {
