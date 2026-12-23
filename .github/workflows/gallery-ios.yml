@@ -56,6 +56,7 @@ jobs:
       # The unchanged code goes first this time: the run on a fresh simulator is the slow one.
       - name: Without the changes, then with them
         run: |
+          set +e
           log() { cp build/grid-tests-ios_ci_phone.log "/tmp/shots/$1.txt"; }
           git checkout ab2d1c02a79 -- Sources Bench/App Bench/Tests
           tools/grid-tests.sh ios_ci_phone BenchDrive/SpaceMenuTests; log without-1
