@@ -10,7 +10,7 @@ window.STATUS = {
     ],
   },
   create: {
-    work: [],
+    work: [{ at: 'https://github.com/truffshuff/gallery/tree/feat/create', state: 'Being tested', t: 'Create on the web: collages', s: 'Six layouts, four shapes, saved as a new photo. Films and the phone apps come after it' }],
     choices: [
       { q: 'What do you choose first?', is: 'A moment', v: 'photos', by: 'proposed', why: 'Gallery already knows trips, people, pets and themes, so the first tap can show finished results.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
       { q: 'Where does Create live?', is: 'A button in Library and in the selection bar', by: 'proposed', why: 'The bottom bar has five places at most, and they are taken.', or: [['Its own tab', '', 'Easier to find, but something else has to leave the bar.'], ['A plus button on Photos', '', 'Always there, also when you only want to look.']] },
@@ -44,10 +44,10 @@ window.STATUS = {
     ],
   },
   describe: {
-    work: [],
+    work: [{ at: 'https://github.com/truffshuff/gallery/tree/feat/create', state: 'Being tested', t: 'Describe it, at the top of Create', s: 'The server reads the sentence, in ten languages, and shows what it understood' }],
     choices: [
-      { q: 'What understands the sentence?', is: 'Your own Gallery server', v: 'ask', by: 'proposed', why: 'It matches people, places and dates by name and gives the rest to the search Gallery already has. No language model, so it works on every server and in every app.', or: [['The phone’s own model', 'siri', 'Freer sentences, and Siri. Only on phones with Apple Intelligence or Gemini Nano.'], ['A model the admin connects', '', 'For example Ollama at home. Works on the web too, but someone has to run it.'], ['A cloud service', '', 'The best at language, but your words leave the house. Only if the admin sets it up.']] },
-      { q: 'Where is the box?', is: 'At the top of Create', by: 'proposed', why: 'It is another way to start the same thing.', or: [['On its own page', 'ask', 'More visible, but one more place to visit.'], ['In Search', '', 'You already type there. Easy to mix up with looking for photos.']] },
+      { q: 'What understands the sentence?', is: 'Your own Gallery server', v: 'ask', by: 'decided', why: 'It matches people, places and dates by name and gives the rest to the search Gallery already has. No language model, so it works on every server and in every app.', or: [['The phone’s own model', 'siri', 'Freer sentences, and Siri. Only on phones with Apple Intelligence or Gemini Nano.'], ['A model the admin connects', '', 'For example Ollama at home. Works on the web too, but someone has to run it.'], ['A cloud service', '', 'The best at language, but your words leave the house. Only if the admin sets it up.']] },
+      { q: 'Where is the box?', is: 'At the top of Create', by: 'decided', why: 'It is another way to start the same thing.', or: [['On its own page', 'ask', 'More visible, but one more place to visit.'], ['In Search', '', 'You already type there. Easy to mix up with looking for photos.']] },
     ],
   },
   search: {
