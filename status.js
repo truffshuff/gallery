@@ -21,7 +21,8 @@ window.STATUS = {
     work: [
       { pr: 1519, t: 'Five new kinds of memories', s: 'People and places over the years, back in the day, random days and places' },
       { pr: 1527, t: 'Recaps', s: 'Every past year and all time, on the web, iPhone and Android' },
-      { at: 'https://github.com/truffshuff/gallery/tree/feat/recap-music', state: 'Being built', t: 'Music for recaps', s: 'Five loops and a song of your own. Follows after the recaps' },
+      { pr: 1529, t: 'Music for recaps', s: 'Five loops and a song of your own' },
+      { at: 'https://github.com/truffshuff/gallery/tree/feat/living-collage', state: 'Being built', t: 'Living collage and its music', s: 'The new default player for memories, on the web, iPhone and Android' },
     ],
     choices: [
       { q: 'Which years get a recap?', is: 'Every past year, and one for all time', v: 'recap', by: 'decided', why: 'There is something to open from the first day.', or: [['Only last year, each December', '', 'More of an event, but new users wait up to a year.'], ['Any dates you choose', '', 'A summer or a school year. It could be added later.']] },
