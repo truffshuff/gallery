@@ -58,11 +58,16 @@ window.STATUS = {
     ],
   },
   creations: {
-    work: [],
+    work: [
+      { pr: 1540, t: 'Creations, on the web', s: 'Six ready-made rules, your own rules, suggestions in the memories row, and Save' },
+      { state: 'Not started', t: 'Creations on iPhone and Android', s: 'After Create itself is on the phones' },
+    ],
     choices: [
-      { q: 'Who decides what is made?', is: 'A fixed set of rules you switch on and off', v: 'feed', by: 'proposed', why: 'It works from the first day and needs no explaining.', or: [['Rules you write yourself', 'rules', 'Powerful. Better added later, if people ask.']] },
-      { q: 'Where do creations show up?', is: 'In the memories row', by: 'proposed', why: 'People already look there.', or: [['On their own page', 'feed', 'Room for more, but one more place to visit.'], ['As a notification', '', 'Hard to miss, and quickly too much.']] },
-      { q: 'When is the file made?', is: 'When you tap Save', by: 'proposed', why: 'Suggestions you ignore take almost no space.', or: [['Right away', '', 'Saving is instant, but unused films fill the disk.']] },
+      { q: 'Who decides what is made?', is: 'Six ready-made rules, and rules you write yourself', v: 'rules', by: 'chosen', pr: 1540, why: 'The ready-made ones work from the first day. Your own are one sentence, with a preview of what they find.', or: [['Only the fixed rules', 'feed', 'Nothing to explain, but nothing to make your own either.']] },
+      { q: 'Where do creations show up?', is: 'In the memories row', v: 'feed', by: 'chosen', pr: 1540, why: 'People already look there. They stand after the memories of the day, and all of them are under Create.', or: [['Only on their own page', 'feed', 'Room for more, but one more place to visit.'], ['As a notification', '', 'Hard to miss, and quickly too much.']] },
+      { q: 'When is the photo made?', is: 'When you tap Save', by: 'chosen', pr: 1540, why: 'Suggestions you ignore take almost no space.', or: [['Right away', '', 'Saving is instant, but unused ones fill the disk.']] },
+      { q: 'What happens to the original?', is: 'It stays, stacked with the new photo', by: 'chosen', pr: 1540, why: 'The original stays on top and is not changed. A collage has no single original, so it stands by itself.', or: [['Two separate photos', '', 'Nothing hidden, but your timeline shows nearly the same photo twice.']] },
+      { q: 'How many suggestions?', is: 'One new a day, three at a time', by: 'chosen', pr: 1540, why: 'Each goes away after two weeks. “Not for me” hides it and offers to turn its rule off.', or: [['As many as the rules find', '', 'More to choose from, and soon ignored.']] },
     ],
   },
   describe: {
