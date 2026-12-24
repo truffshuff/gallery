@@ -1,0 +1,24 @@
+import type { Page } from '@playwright/test';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+const PHOTO = `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080"><defs><linearGradient id="a"><stop stop-color="#c33"/><stop offset="1" stop-color="#36c"/></linearGradient></defs><rect width="1440" height="1080" fill="url(#a)"/></svg>`;
+
+/**
+Serves every photo as `IMMICH_S3_SERVE_MODE=redirect` does: the server answers with a redirect to another origin, which
+allows CORS. A real server, because Playwright does not route what a redirect leads to.
+*/
+export const servePhotosFromStorage = async (page: Page) => {
+  const requests: { hasOrigin: boolean }[] = [];
+  const host = createServer((request, response) => {
+    requests.push({ hasOrigin: !!request.headers.origin });
+    response.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Access-Control-Allow-Origin': '*' }).end(PHOTO);
+  });
+  await new Promise<void>((resolve) => host.listen(0, '127.0.0.1', resolve));
+  const { port } = host.address() as AddressInfo;
+  await page.route(/\/api\/assets\/[^/]+\/(thumbnail|original)/, (route) => {
+    const { pathname } = new URL(route.request().url());
+    return route.fulfill({ status: 302, headers: { location: `http://127.0.0.1:${port}${pathname}` } });
+  });
+  return { requests, [Symbol.dispose]: () => void host.close() };
+};
