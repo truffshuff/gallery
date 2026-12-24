@@ -36,7 +36,6 @@ step; like VideoTrimService it registers none of MediaService's handlers a secon
 @Injectable()
 export class EditCopyService extends MediaService {
   async create(auth: AuthDto, id: string, dto: AssetEditCopyDto): Promise<AssetEditCopyResponseDto> {
-    await this.requireAccess({ auth, permission: Permission.AssetEditCreate, ids: [id] });
     // uploadAsset asks this again, but only once the picture has been drawn.
     await this.requireAccess({ auth, permission: Permission.AssetUpload, ids: [auth.user.id] });
 
