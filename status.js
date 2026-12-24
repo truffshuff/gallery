@@ -1,5 +1,5 @@
 // Where each idea stands. Add a pull request to `work` when it opens: the page asks GitHub whether it is open or merged.
-// A decision: q the question, is what was chosen, by "decided" (built or agreed) or "proposed" (still open), why, and what else there is.
+// A decision: q the question, is what was chosen, by "chosen" (in the pull request `pr`), "decided" (built or agreed) or "proposed" (still open), why, and what else there is.
 // `v` names the version of this page that shows it.
 window.STATUS = {
   editor: {
@@ -10,10 +10,19 @@ window.STATUS = {
     ],
   },
   create: {
-    work: [{ pr: 1535, t: 'Create on the web: collages', s: 'Six layouts, four shapes, saved as a new photo. Films and the phone apps come after it' }],
+    work: [
+      { pr: 1535, t: 'Create on the web: collages', s: 'Six layouts, four shapes, saved as a new photo' },
+      { state: 'In progress', t: 'Create on iPhone and Android', s: 'The same page in both apps, with the phone’s own model for loose sentences' },
+      { state: 'Not started', t: 'Films with music', s: 'After the phone apps' },
+    ],
     choices: [
-      { q: 'What do you choose first?', is: 'A moment', v: 'photos', by: 'proposed', why: 'Gallery already knows trips, people, pets and themes, so the first tap can show finished results.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
-      { q: 'Where does Create live?', is: 'A button in Library and in the selection bar', by: 'proposed', why: 'The bottom bar has five places at most, and they are taken.', or: [['Its own tab', '', 'Easier to find, but something else has to leave the bar.'], ['A plus button on Photos', '', 'Always there, also when you only want to look.']] },
+      { q: 'What can you start from?', is: 'A sentence, one of today’s memories, or photos you selected', v: 'photos', by: 'chosen', pr: 1535, why: 'Gallery already knows trips, people and themes, so the first tap can show a finished result.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
+      { q: 'What can you make first?', is: 'Collages', by: 'chosen', pr: 1535, why: 'Useful alone, and the smallest part to get right.', or: [['Films with music', '', 'Next. They need the server to make the video.'], ['Flipbooks', '', 'Small once films work.']] },
+      { q: 'Which layouts?', is: 'Three grids that fit your photos, prints, a photo booth and portholes', by: 'chosen', pr: 1535, why: 'It starts with the grid that cuts the least off your photos.', or: [['The eight templates', 'templates', 'From the Google Photos recordings. More can be added one at a time.']] },
+      { q: 'How many photos?', is: 'Two to six', by: 'chosen', pr: 1535, why: 'More are too small on a phone.', or: [['Up to twenty', '', 'Good for a poster, but it needs layouts of its own.']] },
+      { q: 'How is a collage kept?', is: 'As a new photo', by: 'chosen', pr: 1535, why: 'Every app can show it, and your own photos stay as they are.', or: [['One you can open and change again', '', 'Nicer, but the server has to store the arrangement.']] },
+      { q: 'Where does Create live on the web?', is: 'In the sidebar, and in the menu for selected photos', by: 'chosen', pr: 1535, why: 'Easy to find from either side.', or: [['Inside Utilities', '', 'Keeps the sidebar short, but fewer people would find it.']] },
+      { q: 'And on a phone?', is: 'A button in Library and in the selection bar', by: 'proposed', why: 'The bottom bar has five places at most, and they are taken.', or: [['Its own tab', '', 'Easier to find, but something else has to leave the bar.'], ['A plus button on Photos', '', 'Always there, also when you only want to look.']] },
       { q: 'Which music can a saved film have?', is: 'Gallery’s own loops, or a song file you own', by: 'proposed', why: 'The music becomes part of the file, and streaming services do not allow that.', or: [['No music in the file', '', 'Add it in the app you share to.']] },
     ],
   },
@@ -45,10 +54,15 @@ window.STATUS = {
     ],
   },
   describe: {
-    work: [{ pr: 1535, t: 'Describe it, at the top of Create', s: 'The server reads the sentence, in ten languages, and shows what it understood' }],
+    work: [
+      { pr: 1535, t: 'Describe it, at the top of Create', s: 'The server reads the sentence, in ten languages, and shows what it understood' },
+      { state: 'In progress', t: 'Describe it on iPhone and Android', s: 'With help from the phone’s own model where there is one' },
+    ],
     choices: [
-      { q: 'What understands the sentence?', is: 'Your own Gallery server', v: 'ask', by: 'decided', why: 'It matches people, places and dates by name and gives the rest to the search Gallery already has. No language model, so it works on every server and in every app.', or: [['The phone’s own model', 'siri', 'Freer sentences, and Siri. Only on phones with Apple Intelligence or Gemini Nano.'], ['A model the admin connects', '', 'For example Ollama at home. Works on the web too, but someone has to run it.'], ['A cloud service', '', 'The best at language, but your words leave the house. Only if the admin sets it up.']] },
-      { q: 'Where is the box?', is: 'At the top of Create', by: 'decided', why: 'It is another way to start the same thing.', or: [['On its own page', 'ask', 'More visible, but one more place to visit.'], ['In Search', '', 'You already type there. Easy to mix up with looking for photos.']] },
+      { q: 'What understands the sentence?', is: 'Your own Gallery server', v: 'ask', by: 'chosen', pr: 1535, why: 'It matches people, places and dates and gives the rest to the search Gallery already has. No language model, so it works on every server.', or: [['A model the admin connects', '', 'For example Ollama at home. Works on the web too, but someone has to run it.'], ['A cloud service', '', 'The best at language, but your words leave the house. Only if the admin sets it up.']] },
+      { q: 'And a long, loose sentence on a phone?', is: 'The phone’s own model tidies it up first', v: 'siri', by: 'decided', why: 'It only picks out words you typed. The server still works out the dates and finds the photos. Nothing leaves the phone except the tidy sentence, to your own server.', or: [['Only the server’s rules', 'ask', 'What phones without a model do.'], ['The model does everything', '', 'Tried with Apple’s: it got dates wrong and added some nobody asked for.']] },
+      { q: 'What if it is not sure?', is: 'It shows what it understood, and asks which Max you mean', v: 'ask', by: 'chosen', pr: 1535, why: 'A wrong guess you can see is easy to fix.', or: [['Guess', '', 'Quicker, and annoying when it is wrong.']] },
+      { q: 'Where is the box?', is: 'At the top of Create', by: 'chosen', pr: 1535, why: 'It is another way to start the same thing.', or: [['On its own page', 'ask', 'More visible, but one more place to visit.'], ['In Search', '', 'You already type there. Easy to mix up with looking for photos.']] },
     ],
   },
   search: {
@@ -63,7 +77,7 @@ window.STATUS = {
     work: [
       { pr: 1441, t: 'Nine widgets, for iPhone and Android', s: 'Batches 0, 1 and 2, built by Deeds67' },
       { pr: 1415, t: 'Notifications', s: 'By Deeds67. The Inbox widget waits for this' },
-      { at: '', state: 'Not started', t: 'Places, and iPad’s extra-large size', s: 'Batch 4, marked “later”' },
+      { state: 'Not started', t: 'Places, and iPad’s extra-large size', s: 'Batch 4, marked “later”' },
     ],
     choices: [
       { q: 'A new set of widgets?', is: 'No, add ideas to the work already going on', v: 'b1', by: 'proposed', why: 'Two sets would only compete.', or: [['Build ours separately', 'home', 'Only for parts that work leaves out.']] },
@@ -85,8 +99,8 @@ window.STATUS = {
   // `open(version)` shows a version of the idea.
   window.showStatus = (el, idea, open) => {
     const { work, choices } = STATUS[idea.id];
-    el.innerHTML = `<div class="work"><h2>In the app</h2>${work.length ? `<ul>${work.map((w) => `<li><a href="${w.pr ? `https://github.com/open-noodle/gallery/pull/${w.pr}` : w.at}"><b>${w.t}</b>${w.pr ? ` <span class="num">#${w.pr}</span>` : ''}</a> <span class="st" ${w.pr ? `data-pr="${w.pr}"` : ''}>${w.state || 'Pull request'}</span><small>${w.s}</small></li>`).join('')}</ul>` : '<p>Not started. This one is only a prototype so far.</p>'}</div>
-      <div class="picks"><h2>Choices</h2><p class="mut">Decided means built that way or agreed. Proposed is still open: <a href="${TALK}">say what you think</a>.</p>${choices.map((c) => `<article><h3>${c.q}</h3><div class="was"><span class="st ${c.by}">${c.by === 'decided' ? 'Decided' : 'Proposed'}</span><p>${go(c.is, c.v)}. ${c.why}</p></div><ul>${c.or.map(([n, v, why]) => `<li>${go(n, v)}. ${why}</li>`).join('')}</ul></article>`).join('')}</div>`;
+    el.innerHTML = `<div class="work"><h2>In the app</h2>${work.length ? `<ul>${work.map((w) => `<li>${w.pr ? `<a href="https://github.com/open-noodle/gallery/pull/${w.pr}"><b>${w.t}</b> <span class="num">#${w.pr}</span></a>` : `<b>${w.t}</b>`} <span class="st" ${w.pr ? `data-pr="${w.pr}"` : ''}>${w.state || 'Pull request'}</span><small>${w.s}</small></li>`).join('')}</ul>` : '<p>Not started. This one is only a prototype so far.</p>'}</div>
+      <div class="picks"><h2>Choices</h2><p class="mut">${choices.some((c) => c.pr) ? 'Chosen means it is in the pull request. ' : ''}Decided means built that way or agreed. Proposed is still open: <a href="${TALK}">say what you think</a>.</p>${choices.map((c) => `<article><h3>${c.q}</h3><div class="was"><span class="st ${c.by}">${{ chosen: 'Chosen', decided: 'Decided', proposed: 'Proposed' }[c.by]}</span><p>${go(c.is, c.v)}. ${c.why}${c.pr ? ` <a class="num" href="https://github.com/open-noodle/gallery/pull/${c.pr}">In #${c.pr}</a>` : ''}</p></div><ul>${c.or.map(([n, v, why]) => `<li>${go(n, v)}. ${why}</li>`).join('')}</ul></article>`).join('')}</div>`;
     $$('[data-go]', el).forEach((b) => b.onclick = () => open(b.dataset.go));
     $$('[data-pr]', el).forEach(async (s) => { const is = await ask(s.dataset.pr); if (is) { s.textContent = is; s.classList.add(is.toLowerCase()); } });
   };
