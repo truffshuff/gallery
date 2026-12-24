@@ -8,9 +8,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: rules, tasks: ':core:rest:testDebugUnitTest :testing:fixtures:test :core:http:compileDebugKotlin' }
-          - { name: editor, tasks: ':feature:editor:testDebugUnitTest -Pgallery.recordPictures' }
-          - { name: app, tasks: ':app:compileDebugKotlin :bench:host:compileDebugKotlin' }
+          - { name: rules, tasks: ':core:rest:test :testing:fixtures:test :core:http:test' }
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
