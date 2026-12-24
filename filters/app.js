@@ -1,5 +1,5 @@
 const app = $('#app'), root = document.documentElement;
-let V, limit = 90, sideOpen = true, playing = 0;
+let V, dev = 'web', limit = 90, sideOpen = true, playing = 0;
 const toast = (t) => { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; app.append(e); setTimeout(() => e.remove(), 2600); };
 const set = (el, html) => { if (el._h === html) return; el._h = html; el.innerHTML = html; el.hidden = !html; };
 const photos = () => {
@@ -13,12 +13,12 @@ const paint = () => {
   app.dataset.v = V.id; app.classList.toggle('sideless', !sideOpen || !V.side);
   set($('#slot'), V.slot?.() || ''); set($('#side'), V.side && sideOpen ? V.side() : ''); set($('#above'), V.above?.() || '');
   set($('#line'), V.line ? line(V.side && !sideOpen ? `<button class="mini" data-a="openSide" aria-label="Open filters">${I.tune}</button>` : '') : V.side && !sideOpen ? `<div class="line"><button class="mini" data-a="openSide" aria-label="Open the list">${I.album}</button></div>` : '');
-  set($('#over'), V.over?.() || ''); set($('#grid'), photos());
+  set($('#below'), V.below?.() || ''); set($('#over'), V.over?.() || ''); set($('#grid'), photos());
   $$('[data-scroll]', app).forEach((e) => { const s = at[e.dataset.scroll]; if (s) { e.scrollTop = s[0]; e.scrollLeft = s[1]; } });
   if (key) { const e = $(key, app); if (e && e !== document.activeElement) { e.focus({ preventScroll: true }); if (caret != null && e.setSelectionRange) try { e.setSelectionRange(caret, caret); } catch { /* not a text box */ } } }
 };
 // What was on screen before a click, and how much of it moved or went away.
-const inView = () => { const scope = V.modal?.() ? $('#over') : app, m = new Map(), box = app.getBoundingClientRect(); $$('[data-k]', scope).forEach((e) => { const r = e.getBoundingClientRect(); let c = e.parentElement, ok = r.height && r.bottom > box.top && r.top < box.bottom; while (ok && c && c !== app) { if (c.dataset.scroll) { const b = c.getBoundingClientRect(); ok = r.bottom > b.top + 2 && r.top < b.bottom - 2; } c = c.parentElement; } if (ok) m.set(e.dataset.k, [r.left, r.top]); }); return m; };
+const inView = () => { const scope = V.modal?.() ? $('#over') : app, m = new Map(), box = app.getBoundingClientRect(); $$('[data-k]', scope).forEach((e) => { const r = e.getBoundingClientRect(); let c = e.parentElement, ok = r.height && r.bottom > box.top && r.top < box.bottom; while (ok && c && c !== app) { if (c.dataset.scroll) { const b = c.getBoundingClientRect(); ok = r.bottom > b.top + 2 && r.top < b.bottom - 2 && r.right > b.left + 2 && r.left < b.right - 2; } c = c.parentElement; } if (ok && !e.dataset.k.startsWith('x:')) m.set(e.dataset.k, [r.left, r.top]); }); return m; };
 let tot = null;
 const filter = (d, run) => {
   const was = inView(); run(); limit = 90; $('#grid').scrollTop = 0; paint();
@@ -44,7 +44,7 @@ app.addEventListener('click', (e) => { if (dragged) { dragged = false; return; }
 app.addEventListener('change', (e) => { const k = e.target.dataset.c; if (k) { V.change?.(k, e.target.value, e.target); limit = 90; paint(); } });
 app.addEventListener('input', (e) => { const { q, t, r } = e.target.dataset; if (q) UI.q[q] = e.target.value; else if (t) { F.text[t] = e.target.value; limit = 90; } else if (r) V.typed(e.target); else return; paint(); });
 app.addEventListener('pointerdown', (e) => {
-  const h = e.target.closest('[data-drag]'); dragged = false; if (!h || e.button || (e.target.closest('button,input') && h.dataset.drag !== 'brush' && h.dataset.drag !== 'col')) return;
+  const h = e.target.closest('[data-drag]'); dragged = false; if (!h || e.button || (e.target.closest('button,input') && h.dataset.drag !== 'brush' && !['col', 'grab'].includes(h.dataset.drag))) return;
   if (h.dataset.drag !== 'brush' && h.dataset.drag !== 'col') e.preventDefault();
   const move = V.drag?.(h.dataset.drag, h.dataset.d, e, paint); if (!move) return; const x = e.clientX, y = e.clientY; let far = false;
   const m = (v) => { if (!far && Math.hypot(v.clientX - x, v.clientY - y) < 6) return; far = true; root.classList.add('dragging'); if (move(v)) dragged = true; }, u = () => { removeEventListener('pointermove', m); removeEventListener('pointerup', u); removeEventListener('pointercancel', u); root.classList.remove('dragging'); $$('.held').forEach((n) => n.classList.remove('held')); if (far) { dragged = true; setTimeout(() => { dragged = false; }, 60); } };
@@ -58,16 +58,19 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 $('#demo').onclick = async () => {
   const me = ++playing; clearAll(); UI.year = ''; UI.focus = {}; UI.q = {}; sideOpen = true; V.reset?.(); tot = { n: 0, m: 0, own: 0 }; paint(); $('#demo').disabled = true;
   for (const k of V.demo) {
-    await wait(700); if (me !== playing) return; const el = $$(`[data-k="${k}"]`, V.modal?.() && !k.startsWith('chip:') ? $('#over') : app).find((x) => x.offsetParent); if (!el) continue;
+    await wait(700); if (me !== playing) return; const el = $$(`[data-k="${k}"]`, V.modal?.() && !/^(chip|x):/.test(k) ? $('#over') : app).find((x) => x.offsetParent); if (!el) continue;
     const s = el.closest('[data-scroll]'), b = s?.getBoundingClientRect(), r = el.getBoundingClientRect(); if (b && (r.bottom > b.bottom || r.top < b.top + 60)) { s.scrollTop += r.top - b.top - b.height / 2; await wait(350); if (me !== playing) return; }
+    const c = el.closest('.cols'); if (c && r.right > c.getBoundingClientRect().right) { c.scrollLeft += r.right - c.getBoundingClientRect().right + 8; await wait(350); if (me !== playing) return; }
     el.classList.add('tap'); await wait(520); if (me !== playing) return; el.classList.remove('tap'); act(el, {});
   }
-  if (V.id === 'chips') { await wait(900); if (me !== playing) return; V.reset(); paint(); }
+  if (V.settle) { await wait(900); if (me !== playing) return; V.settle(); paint(); }
   tot = null; $('#demo').disabled = false;
 };
 const show = () => {
-  V = VERSIONS.find((v) => '#' + v.id === location.hash) || VERSIONS[1]; playing++; tot = null; limit = 90; sideOpen = innerWidth > 760 || ['today', 'steady'].includes(V.id); UI.q = {}; $('#demo').disabled = false;
-  $('#nav').innerHTML = VERSIONS.map((v) => `<a href="#${v.id}" class="${v === V ? 'on' : ''}" ${v === V ? 'aria-current="page"' : ''}>${v.name}</a>`).join(''); const on = $('#nav .on'); on.parentNode.scrollLeft = on.offsetLeft - 60;
+  const [want, on] = location.hash.slice(1).split('-'), base = VERSIONS.find((v) => v.id === want) || VERSIONS[1], as = (v) => dev === 'phone' ? { id: v.id, ...PHONES[v.id] } : v;
+  dev = on || (innerWidth < 760 ? 'phone' : 'web'); V = as(base); root.dataset.dev = dev; app.classList.toggle('phone', dev === 'phone'); V.reset?.(); playing++; tot = null; limit = 90; sideOpen = innerWidth > 760 || ['today', 'steady'].includes(V.id); UI.q = {}; $('#demo').disabled = false;
+  $('#nav').innerHTML = VERSIONS.map((v) => `<a href="#${v.id}-${dev}" class="${v === base ? 'on' : ''}" ${v === base ? 'aria-current="page"' : ''}>${as(v).name}</a>`).join(''); const at = $('#nav .on'); at.parentNode.scrollLeft = at.offsetLeft - 60;
+  $('#dev').innerHTML = [['web', 'Web'], ['phone', 'Phone']].map(([k, l]) => `<a href="#${base.id}-${k}" class="${k === dev ? 'on' : ''}" ${k === dev ? 'aria-current="true"' : ''}>${l}</a>`).join('');
   $('#title').textContent = V.title; $('#lead').textContent = V.lead; $('#notes').innerHTML = V.notes; $('#demo').hidden = !V.demo; $('#demo').innerHTML = `${I.play}Play four filters`; paint(); meter();
 };
 const theme = (t) => { root.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; };

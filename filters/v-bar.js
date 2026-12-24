@@ -16,6 +16,7 @@
       <div class="colb" data-scroll="col-${d}"><button class="row${F.sel[d].size ? '' : ' on'}" data-k="${d}:*" data-a="none" data-d="${d}"><span class="lab">All (${n} ${n === 1 ? one : many})</span><span class="n">${fmt(base.length)}</span></button>
       ${vals.map((v) => { const r = row(d, v, c.get(v) || 0, { plain: 1 }).replace('data-a="opt"', 'data-a="copt"'); if (!DIM[d].tree) return r; const o = UI.open[d].has(v); return `<div class="branch">${r}<button class="twist${o ? ' open' : ''}" data-a="twist" data-d="${d}" data-v="${esc(v)}" aria-expanded="${o}" aria-label="Unfold ${esc(v)}">${I.right}</button></div>${o ? KIDS[d][v].filter((k) => open.get(k)).map((k) => row(d, k, c.get(k) || 0, { plain: 1, kid: 1 }).replace('data-a="opt"', 'data-a="copt"')).join('') : ''}`; }).join('')}</div></div>`;
   };
+  window.BAR = { get B() { return B; }, ATTR, CAN, column, act: (...a) => VERSIONS.find((v) => v.id === 'bar').act(...a) };
   const menu = () => { const i = B.cols.indexOf(B.menu); return `<div class="pop cmenu" style="--i:${Math.min(i, 5)};--n:${B.cols.length}"><p>Show in this column</p>${CAN.map((d) => `<button class="row${d === B.menu ? ' on' : ''}" data-a="cset" data-d="${d}" ${B.cols.includes(d) && d !== B.menu ? 'disabled' : ''}><span class="lab">${DIM[d].t}</span></button>`).join('')}<hr><button class="row" data-a="cadd" ${B.cols.length > 5 ? 'disabled' : ''}><span class="lab">Add a column</span></button><button class="row" data-a="cdel" ${B.cols.length < 2 ? 'disabled' : ''}><span class="lab">Remove this column</span></button></div>`; };
   VERSIONS.push({
     id: 'bar', name: '2. Filter bar', title: 'Filter bar', lead: 'Filters above the photos, after the Library Filter in Lightroom Classic. Each column is narrowed only by the columns to its left, so the list you are clicking in never changes.', wideOnly: 1,
@@ -30,7 +31,7 @@
     act: (a, d, el, e) => {
       const i = B.cols.indexOf(B.menu);
       if (a === 'btab') { const v = el.dataset.v; B.show.has(v) ? B.show.delete(v) : B.show.add(v); } else if (a === 'bnone') B.show.clear();
-      else if (a === 'copt') return { filter: d, run: () => toggle(d, el.dataset.v, !(e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(pointer:coarse)').matches)) };
+      else if (a === 'copt') return { filter: d, run: () => toggle(d, el.dataset.v, !(e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(pointer:coarse)').matches || document.documentElement.dataset.dev === 'phone')) };
       else if (a === 'cmenu') B.menu = B.menu === d ? null : d; else if (a === 'csort') B.sort[d] = !B.sort[d]; else if (a === 'lock') { B.lock = !B.lock; toast(B.lock ? 'The filter stays when you open an album or Space' : 'The filter clears when you leave this page'); }
       else if (a === 'cset') { B.cols[i] = d; B.menu = null; } else if (a === 'cadd') { B.cols.splice(i + 1, 0, CAN.find((x) => !B.cols.includes(x))); B.menu = null; } else if (a === 'cdel') { clearDim(B.menu); B.cols.splice(i, 1); B.menu = null; } else return false;
     },
