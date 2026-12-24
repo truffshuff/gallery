@@ -1,5 +1,5 @@
 {
-  // Five short loops, played by a small synth: written for this page, so there is no licence to clear. `score` says what sounds on each
+  // The five everyday loops, played by a small synth: written for this page, so there is no licence to clear. Holidays and seasons are in holidays.js. `score` says what sounds on each
   // sixteenth, for any audio context, so the same loops can be written to files.
   const hz = (n) => 440 * 2 ** ((n - 69) / 12);
   const env = (c, t, a, peak, d) => { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); return g; };
@@ -83,10 +83,18 @@
   // `saved`: the music becomes part of a file, so nothing from a music app is offered.
   window.musicSheet = (dev, { hint, why, saved, onPick, onClose }) => {
     $('.sheetw', dev)?.remove(); const w = document.createElement('div'); w.className = 'sheetw';
+    // Holidays and seasons stay folded, except the one that holds what is playing.
+    const SETS = { Holidays: ['#8f3b4c', 'Christmas, New Year, Valentine’s Day and more'], Seasons: ['#4f7d5a', 'Spring, summer, fall and winter'] }, unfolded = new Set([M.at?.set]);
     const row = (id, c, icon, n, s) => `<button data-t="${id}" aria-pressed="${M.track === id}">${M.track === id ? wave(c) : `<span class="disc" style="background:${c}">${icon}</span>`}<span><b>${n}</b><small>${s}</small></span></button>`;
+    const loop = (t) => row(t.id, t.c, I.play, t.n, `${t.s}${t.id !== hint ? '' : why ? `. Picked for this memory: ${why}` : '. Fits these photos'}`);
+    const fold = (name) => { const [c, s] = SETS[name], on = unfolded.has(name), here = M.at?.set === name; return `<button class="mfold" data-g="${name}" aria-expanded="${on}"><span class="disc" style="background:${c}">${I.fold}</span><span><b>${name}</b><small>${here && !on ? `Playing ${M.at.n}` : s}</small></span></button>${on ? `<div class="mset" role="group" aria-label="${name}">${TRACKS.filter((t) => t.set === name).map(loop).join('')}</div>` : ''}`; };
+    const loops = () => TRACKS.filter((t) => !t.set).map(loop).join('') + Object.keys(SETS).map(fold).join('');
     const draw = () => {
-      w.innerHTML = `<div class="msheet" role="dialog" aria-label="Music"><div class="bar"><h3>Music</h3><div class="sp"></div><button class="pill pri" data-m="done">Done</button></div><div class="mlist">${TRACKS.map((t, i) => (t.set && !TRACKS[i - 1].set ? '<h4 class="mset">Holidays</h4>' : '') + `<button data-t="${t.id}" aria-pressed="${M.track === t.id}">${M.track === t.id ? wave(t.c) : `<span class="disc" style="background:${t.c}">${I.play}</span>`}<span><b>${t.n}</b><small>${t.s}${t.id !== hint ? '' : why ? `. Picked for this memory: ${why}` : '. Fits these photos'}</small></span></button>`).join('')}<button data-t="own" aria-pressed="${M.track === 'own'}">${M.track === 'own' ? wave('#7b8794') : `<span class="disc" style="background:#59626d">${I.plus}</span>`}<span><b class="own"></b><small>A song from this device</small></span></button>${saved ? '' : row('else', '#4c9a6a', I.note, 'What’s already playing', 'Spotify, Apple Music or any other app')}<button data-t="" aria-pressed="${!M.track}"><span class="disc" style="background:#33353b">${I.mute}</span><span><b>No music</b><small>Videos keep their own sound</small></span></button></div>${saved ? '<p class="mut mnote">The music becomes part of the film, so songs from streaming apps are not offered here.</p>' : ''}<input type="file" accept="audio/*" hidden></div>`;
+      const top = $('.msheet', w)?.scrollTop, open = !!$('.msheet', w);
+      w.innerHTML = `<div class="msheet" role="dialog" aria-label="Music"><div class="bar"><h3>Music</h3><div class="sp"></div><button class="pill pri" data-m="done">Done</button></div><div class="mlist">${loops()}<button data-t="own" aria-pressed="${M.track === 'own'}">${M.track === 'own' ? wave('#7b8794') : `<span class="disc" style="background:#59626d">${I.plus}</span>`}<span><b class="own"></b><small>A song from this device</small></span></button>${saved ? '' : row('else', '#4c9a6a', I.note, 'What’s already playing', 'Spotify, Apple Music or any other app')}<button data-t="" aria-pressed="${!M.track}"><span class="disc" style="background:#33353b">${I.mute}</span><span><b>No music</b><small>Videos keep their own sound</small></span></button></div>${saved ? '<p class="mut mnote">The music becomes part of the film, so songs from streaming apps are not offered here.</p>' : ''}<input type="file" accept="audio/*" hidden></div>`;
+      if (open) { $('.msheet', w).style.animation = 'none'; $('.msheet', w).scrollTop = top; }
       $('.own', w).textContent = M.file?.name || 'Your own';
+      $$('[data-g]', w).forEach((b) => b.onclick = () => { const g = b.dataset.g; unfolded.has(g) ? unfolded.delete(g) : unfolded.add(g); draw(); $(`[data-g=${g}]`, w).focus({ preventScroll: true }); });
       $$('[data-t]', w).forEach((b) => b.onclick = () => { const id = b.dataset.t; if (id === 'own' && (!M.file || M.track === 'own')) return $('input', w).click(); M.play(id || null); onPick?.(id || null); draw(); });
       $('input', w).onchange = (e) => { if (!e.target.files[0]) return; M.file = e.target.files[0]; M.play('own'); onPick?.('own'); draw(); };
       $('[data-m=done]', w).onclick = close;
