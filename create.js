@@ -121,22 +121,7 @@
       const wireShapes = (f) => $$('[data-sh]', panel).forEach((b) => b.onclick = () => { opt.shape = b.dataset.sh; $$('[data-sh]', panel).forEach((o) => o.classList.toggle('on', o === b)); f(); });
       const slide = (id, l, min, max, v) => `<div class="row"><label for="${id}">${l}</label><input type="range" id="${id}" min="${min}" max="${max}" step="any" value="${v}"></div>`;
 
-      if (kind.id === 'collage') {
-        const draw = () => {
-          const L = LAY[picked.length], g = L[opt.lay % L.length], [w, hh] = fit(R[opt.shape]), pad = opt.gap, band = opt.title ? hh * .13 : 0;
-          view.innerHTML = `<div class="paper" style="width:${w}px;height:${hh}px;background:${opt.bg}">${g.map((r, i) => `<div class="tile${hot === i ? ' on' : ''}" data-i="${i}" style="left:${pad + r[0] * (w - pad)}px;top:${pad + r[1] * (hh - pad - band)}px;width:${r[2] * (w - pad) - pad}px;height:${r[3] * (hh - pad - band) - pad}px;border-radius:${opt.round}px"><img src="${P(picked[i])}" alt=""></div>`).join('')}${opt.title ? `<div class="ttl" style="bottom:${band * .22}px;font-size:${band * .52}px;color:${opt.bg === '#ffffff' || opt.bg === '#f3e3c8' ? '#1b1c20' : '#fff'}"></div>` : ''}</div>`;
-          if (opt.title) $('.ttl', view).textContent = opt.title;
-          $$('.tile', view).forEach((e) => e.onclick = () => { const i = +e.dataset.i; if (hot < 0) hot = i; else { [picked[hot], picked[i]] = [picked[i], picked[hot]]; hot = -1; } draw(); });
-        };
-        panel.innerHTML = `<div class="row" id="lays">${LAY[picked.length].map((L, i) => `<button class="lay${i === opt.lay ? ' on' : ''}" data-l="${i}" aria-label="Layout ${i + 1}">${L.map((r) => `<i style="left:${6 + r[0] * 40}px;top:${6 + r[1] * 40}px;width:${r[2] * 40 - 2}px;height:${r[3] * 40 - 2}px"></i>`).join('')}</button>`).join('')}<span class="mut" style="font-size:14px">Tap two photos to swap them</span></div>${shapes()}${slide('gap', 'Spacing', 0, 28, opt.gap)}${slide('rnd', 'Corners', 0, 60, opt.round)}<div class="row"><label>Paper</label>${['#ffffff', '#f3e3c8', '#17181b', '#27506b', '#b8443c'].map((c) => `<button class="sw${opt.bg === c ? ' on' : ''}" style="background:${c}" data-c="${c}" aria-label="Paper colour"></button>`).join('')}<button class="chip${opt.title ? ' on' : ''}" data-a="title">Title</button></div>`;
-        const lays = () => $$('[data-l]', panel).forEach((o) => o.classList.toggle('on', +o.dataset.l === opt.lay % LAY[picked.length].length));
-        $$('[data-l]', panel).forEach((b) => b.onclick = () => { opt.lay = +b.dataset.l; lays(); draw(); });
-        $('#gap', panel).oninput = (e) => { opt.gap = +e.target.value; draw(); }; $('#rnd', panel).oninput = (e) => { opt.round = +e.target.value; draw(); };
-        $$('[data-c]', panel).forEach((b) => b.onclick = () => { opt.bg = b.dataset.c; $$('[data-c]', panel).forEach((o) => o.classList.toggle('on', o === b)); draw(); });
-        $('[data-a=title]', panel).onclick = (e) => { opt.title = opt.title ? '' : 'Good days'; e.currentTarget.classList.toggle('on', !!opt.title); draw(); };
-        $('[data-a=shuffle]', dev).onclick = () => { picked.sort(() => Math.random() - .5); opt.lay++; opt.lay %= LAY[picked.length].length; lays(); draw(); };
-        wireShapes(draw); draw();
-      } else if (kind.id === 'film') {
+      if (kind.id === 'collage') { stop.push(Collage(dev, view, panel, { picked, opt, fit, R, device })); } else if (kind.id === 'film') {
         let f; if (!['9:16', '16:9'].includes(opt.shape)) opt.shape = device === 'web' ? '16:9' : '9:16';
         const draw = () => { f?.stop(); const [w, hh] = fit(R[opt.shape]); view.innerHTML = `<div class="paper" style="width:${w}px;height:${hh}px;border-radius:14px"><div></div></div>`; f = Film($('.paper>div', view), { photos: picked, title: opt.title || 'Good days', sub: 'June 2026', secs: Music.fit(opt.secs), onShot: (n) => $$('[data-n]', panel).forEach((o) => o.classList.toggle('on', +o.dataset.n === n)) }); $('#fl', panel).textContent = `${Math.round(Music.fit(opt.secs) * picked.length)} seconds`; musicName(panel); };
         panel.innerHTML = `<div class="strip">${picked.map((k, i) => `<button data-n="${i}" aria-label="Go to shot ${i + 1}"><img src="${P(k)}" alt=""></button>`).join('')}</div><div class="row"><label>Pace</label>${[['Calm', 4.6], ['Steady', 3.2], ['Lively', 1.6], ['Quick', .8]].map(([l, v]) => `<button class="chip${opt.secs === v ? ' on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>${shapes()}<div class="row"><label>Music</label>${musicPill()}</div><div class="row"><label>Length</label><span id="fl"></span></div>`;
@@ -174,7 +159,7 @@
       ['templates', 'Start with a look', 'Finished collages with your photos already in them, and films about someone. Tap a photo in a collage to change it.'],
       ['photos', 'Start with a moment', 'Choose a trip, pet or theme and see every format already made from it.'],
     ],
-    notes: `<div><h2>What to judge</h2><ul><li>Which start feels lighter: format or moment?</li><li>Are the suggested sets good enough that you never pick photos by hand?</li><li>Which of the four formats would you really use?</li></ul></div>
+    notes: `<div><h2>What to judge</h2><ul><li>Which start feels lighter: format or moment?</li><li>Are the suggested sets good enough that you never pick photos by hand?</li><li>Which of the four formats would you really use?</li><li>In a collage: do you find the text, the lines you can pull and the pens without help?</li></ul></div>
       <div><h2>What it takes</h2><ul><li>Turning a photo into a watercolour or a cartoon, as Google does, needs an image model. That is too heavy for most home servers, so it is left out here.</li><li>Collage and flipbook: small. One new server job makes the file and adds it as a normal photo or video.</li><li>Film: larger. The server already runs ffmpeg for video, and the music can be loops made for Gallery, so there is no licence to clear.</li><li>Create needs a home. The bar has five places at most, so a button in Library or in the selection bar fits better than a new tab.</li></ul></div>`,
   });
 }

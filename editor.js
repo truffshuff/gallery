@@ -63,12 +63,12 @@
   const edit = (dev, variant, device, go) => {
     let cutting = null, cropping = false, down = null, scopeAt = 0; const small = document.createElement('canvas');
     let alive = true, pic, raf = 0, holding = false, split = variant === 'pro' && device === 'web' ? 0.5 : null, playing = true, t = 0, last = 0, sel = -1, syncs = [];
-    dev.innerHTML = `<div class="ed"><div class="bar">${btn('undo', 'undo', 'Undo')}${btn('redo', 'redo', 'Redo')}${btn('log', 'log', 'History')}<div class="sp"></div>${btn('split', 'split', 'Before and after')}${device === 'web' && variant !== 'touch' ? `<button class="pill" data-a="swap">${variant === 'pro' ? `${I.looks} Simple` : `${I.adjust} Everything`}</button>` : ''}<button class="pill pri" data-a="save">Save</button></div>
+    dev.innerHTML = `<div class="ed"><div class="bar">${btn('undo', 'undo', 'Undo')}${btn('redo', 'redo', 'Redo')}${btn('log', 'log', 'History')}<div class="sp"></div>${btn('split', 'split', 'Before and after')}${device === 'web' && variant !== 'touch' ? `<button class="pill" data-a="swap">${variant === 'pro' ? `${I.looks} Simple` : `${I.adjust} Everything`}</button>` : ''}<span class="saves"><button class="pill pri" data-a="save">Save</button><button class="pill pri" data-a="ways" aria-label="More ways to save" aria-expanded="false">${I.down}</button></span></div>
       <div class="pro"><div class="left"><div class="view"><div class="wrap"><canvas></canvas></div></div><div class="under"></div></div>${variant === 'pro' ? '<div class="side"></div>' : ''}</div></div>`;
     const view = $('.view', dev), wrap = $('.wrap', dev), canvas = $('canvas', wrap), under = $('.under', dev), side = $('.side', dev);
     const before = document.createElement('canvas');
 
-    const plain = (s) => ({ ...s, ...Object.fromEntries([...Engine.KEYS, ...DEPTH].map((k) => [k, 0])), look: 'none', fx: 'none', lens: 'none', light: 'natural' });
+    const plain = (s) => ({ ...s, ...Object.fromEntries([...Engine.KEYS, ...DEPTH].map((k) => [k, 0])), look: 'none', fx: 'none', lens: 'none', light: 'natural', marks: [] });
     const whole = (s) => ({ ...s, aspect: 'original', zoom: 1, cx: 0.5, cy: 0.5 });
     const now = () => (cutting ? whole(st()) : st());
     const adjusting = () => side || (variant === 'simple' && (E.tool === 'adjust' || E.tool === 'portrait'));
@@ -83,6 +83,7 @@
       const shown = holding ? plain(s) : s, how = adjusting() && !holding ? { map: E.map && pic.depth, clip: E.clip, ch: E.chPhoto ? E.ch : null } : {};
       Engine.draw(canvas, pic, shown, w * Math.min(2, devicePixelRatio || 1), at / 1000, pan, how);
       if (shown.lens !== 'none' && !how.map) { const f = Engine.frame(pic, s), [x, y] = Engine.toView(pic, s, s.lx, s.ly); Lens.draw(canvas.getContext('2d'), canvas.width, canvas.height, s.lens, x * canvas.width, y * canvas.height, s.ld * pic.w / f.w * canvas.width, at / 1000); }
+      if (s.marks.length && !holding && !how.map) { const f = Engine.frame(pic, s); Markup.draw(canvas.getContext('2d'), s.marks, (x, y) => { const v = Engine.toView(pic, s, x, y); return [v[0] * canvas.width, v[1] * canvas.height]; }, pic.w / f.w * canvas.width / 1000); }
       canvas.style.width = w + 'px'; canvas.style.height = w * canvas.height / canvas.width + 'px';
       if (split != null) {
         Engine.draw(before, pic, plain(s), canvas.width, 0, pan);
@@ -166,7 +167,20 @@
       if (E.scope && !side && adjusting()) view.insertAdjacentHTML('beforeend', '<canvas class="hist float" aria-label="Histogram"></canvas>');
       E.fresh = true;
       if (split != null) { wrap.insertAdjacentHTML('beforeend', '<div class="split" role="slider" aria-label="Before and after" tabindex="0"></div>'); drag($('.split', wrap), { start: (e) => { e.stopPropagation(); return split; }, move: (dx, _, v) => { split = clamp(v + dx / wrap.clientWidth, 0, 1); paint(); } }); }
-      stickers();
+      stickers(); pens();
+    };
+    // Drawing is on while the Markup tab is open. In Everything it has a switch of its own.
+    const drawing = () => !cutting && variant !== 'touch' && (side ? E.pens : E.tool === 'mark');
+    const ink = {
+      marks: () => st().marks, ratio: () => pic.w / pic.h, middle: () => Engine.toPhoto(pic, st(), 0.5, 0.45), unit: () => pic.w / Engine.frame(pic, st()).w * canvas.clientWidth / 1000,
+      to: (x, y) => { const v = Engine.toView(pic, st(), x, y); return [v[0] * canvas.clientWidth, v[1] * canvas.clientHeight]; }, from: (x, y) => Engine.toPhoto(pic, st(), x / canvas.clientWidth, y / canvas.clientHeight),
+      paint: () => paint(), commit: (n) => { commit(n); bar(); }, refresh: () => refresh(), panel: () => { const el = $('.inks', dev); if (el) Markup.panel(el, ink, dev); }, touch: () => pens(), hands: () => {},
+    };
+    const pens = () => { $('.inkpad', wrap)?.remove(); ink.hands = () => {}; if (drawing()) requestAnimationFrame(() => { if (alive && drawing()) ink.hands = Markup.attach(wrap, ink).hands; }); };
+    const markPanel = (el) => {
+      if (side && !E.pens) { el.innerHTML = `<div class="row"><button class="pill" data-pens>${I.mark} Draw on the photo</button></div>`; $('[data-pens]', el).onclick = () => { E.pens = true; split = null; refresh(); }; return; }
+      el.innerHTML = `<div class="inks"></div>${side ? '<div class="row"><button class="pill" data-pens>Done drawing</button></div>' : ''}`; Markup.panel($('.inks', el), ink, dev);
+      const d = $('[data-pens]', el); if (d) d.onclick = () => { E.pens = false; refresh(); };
     };
 
     const thumbs = (el, list, make, size = 152) => list.forEach((id) => { const c = $(`[data-id="${id}"] canvas`, el); if (c) Engine.draw(c, pic, { ...Engine.blank(), aspect: 'square', ...make(id) }, size, 0.6); });
@@ -274,7 +288,7 @@
     };
     const funPanel = (el) => {
       const s = st(), F = Object.keys(FXL);
-      el.innerHTML = `<div class="chips tight mid">${[['lenses', 'Lenses'], ['effects', 'Effects'], ['stickers', 'Stickers'], ['text', 'Add text']].map(([k, l]) => chip(E.fun === k, `data-f="${k}"`, l)).join('')}</div><div class="in"></div>`;
+      el.innerHTML = `<div class="chips tight mid">${[['lenses', 'Lenses'], ['effects', 'Effects'], ['stickers', 'Stickers']].map(([k, l]) => chip(E.fun === k, `data-f="${k}"`, l)).join('')}</div><div class="in"></div>`;
       const box = $('.in', el);
       if (E.fun === 'lenses') {
         box.innerHTML = `<div class="looks lens">${Lens.LIST.map((k) => `<button class="look${s.lens === k ? ' on' : ''}" data-id="${k}"><canvas></canvas>${Lens.name(k)}</button>`).join('')}</div><div class="d"></div>`;
@@ -306,7 +320,6 @@
         }
       }
       $$('[data-f]', el).forEach((b) => b.onclick = () => {
-        if (b.dataset.f === 'text') { s.stickers.push({ text: 'Your text', x: 0.5, y: 0.82, w: 0.5, r: 0 }); sel = s.stickers.length - 1; commit(); bar(); stickers(); return toast(dev, 'Double-tap the text to change it'); }
         E.fun = b.dataset.f; funPanel(el);
       });
     };
@@ -323,7 +336,7 @@
       $$('[data-v]', el).forEach((b) => b.onclick = () => { s.speed = +b.dataset.v; $$('[data-v]', el).forEach((o) => o.classList.toggle('on', o === b)); commit(); bar(); });
       put();
     };
-    const PANEL = { looks: looksPanel, adjust: adjustPanel, portrait: portraitPanel, crop: cropPanel, fun: funPanel, clip: clipPanel };
+    const PANEL = { looks: looksPanel, adjust: adjustPanel, portrait: portraitPanel, crop: cropPanel, fun: funPanel, mark: markPanel, clip: clipPanel };
 
     const strip = () => `<div class="strip">${E.media.map((m, i) => `<button class="${i === E.at ? 'on' : ''}" data-m="${i}" aria-label="Photo ${i + 1}"><img src="${P(m.k)}" alt="">${m.clip ? `<em>0:${m.clip}</em>` : ''}</button>`).join('')}</div>`;
     const wireStrip = (el) => $$('[data-m]', el).forEach((b) => b.onclick = () => open(+b.dataset.m));
@@ -343,11 +356,11 @@
       const s = st(), clip = cur().clip; syncs = [];
       if ((E.tool === 'clip' && !clip) || (E.tool === 'portrait' && !pic.depth)) E.tool = 'looks';
       if (variant === 'simple') {
-        const T = [...(clip ? [['clip', 'Trim']] : []), ['looks', 'Looks'], ['adjust', 'Adjust'], ...(pic.depth ? [['portrait', 'Portrait']] : []), ['crop', 'Crop'], ['fun', 'Fun']];
+        const T = [...(clip ? [['clip', 'Trim']] : []), ['looks', 'Looks'], ['adjust', 'Adjust'], ...(pic.depth ? [['portrait', 'Portrait']] : []), ['crop', 'Crop'], ['mark', 'Markup'], ['fun', 'Fun']];
         under.innerHTML = `${strip()}<div class="panel"></div><div class="tools">${T.map(([k, l]) => `<button class="${E.tool === k ? 'on' : ''}" data-t="${k}">${I[k]}${l}</button>`).join('')}</div>`;
         $$('.tools svg', under).forEach((v) => { v.style.width = v.style.height = '23px'; });
         PANEL[E.tool]($('.panel', under));
-        $$('[data-t]', under).forEach((b) => b.onclick = () => { E.tool = b.dataset.t; sel = -1; cutting = null; refresh(); });
+        $$('[data-t]', under).forEach((b) => b.onclick = () => { E.tool = b.dataset.t; sel = -1; Markup.S.sel = -1; cutting = null; refresh(); });
       } else if (variant === 'touch') {
         under.innerHTML = `${strip()}<div class="panel"><p style="text-align:center;margin:4px 20px 26px" class="mut">Slide up or down to pick a setting, left or right to change it. Double-tap for Auto.</p></div>`;
         tag();
@@ -355,11 +368,11 @@
         under.innerHTML = strip();
         const G = { Light: ['exposure', 'contrast', 'highlights', 'shadows', 'fade'], Color: ['warmth', 'tint', 'saturation', 'vibrance'], Detail: ['sharpness', 'grain', 'vignette'], ...(pic.depth ? { Depth: DEPTH } : {}) };
         const keep = side.scrollTop;
-        side.innerHTML = `<canvas class="hist" aria-label="Histogram"></canvas><div class="sc" style="margin:0 -14px"></div><div class="row" style="padding:10px 0 0"><button class="pill wandb" data-a="auto">${I.wand} Auto</button></div>${clip ? '<h4>Trim</h4><div class="c" style="margin:0 -14px"></div>' : ''}<h4>Look</h4><div class="l" style="margin:0 -18px"></div>${Object.entries(G).map(([g, ks]) => `<h4>${g}<span>${g === 'Depth' ? `<button class="mut" data-a="map" aria-pressed="${E.map}">${E.map ? 'Hide the map' : 'Show the map'}</button> · ` : ''}<button class="mut" data-r="${g}">Reset</button></span></h4>${g === 'Depth' ? '<p class="mut" style="margin:0 0 6px;font-size:13px">Click the photo to choose what stays sharp.</p>' : ''}${ks.map((k) => `<label class="sl${s[k] ? ' ch' : ''}"><span>${LABEL[k]}</span><input type="range" min="${k === 'dBlur' ? 0 : -100}" max="100" value="${s[k]}" data-k="${k}" id="sl-${k}"><output>${s[k]}</output></label>`).join('')}`).join('')}${pic.depth ? '<h4>Portrait light</h4><div class="po" style="margin:0 -18px"></div>' : ''}<h4>Crop</h4><div class="cr" style="margin:0 -18px"></div><h4>Fun</h4><div class="f" style="margin:0 -18px"></div>
+        side.innerHTML = `<canvas class="hist" aria-label="Histogram"></canvas><div class="sc" style="margin:0 -14px"></div><div class="row" style="padding:10px 0 0"><button class="pill wandb" data-a="auto">${I.wand} Auto</button></div>${clip ? '<h4>Trim</h4><div class="c" style="margin:0 -14px"></div>' : ''}<h4>Look</h4><div class="l" style="margin:0 -18px"></div>${Object.entries(G).map(([g, ks]) => `<h4>${g}<span>${g === 'Depth' ? `<button class="mut" data-a="map" aria-pressed="${E.map}">${E.map ? 'Hide the map' : 'Show the map'}</button> · ` : ''}<button class="mut" data-r="${g}">Reset</button></span></h4>${g === 'Depth' ? '<p class="mut" style="margin:0 0 6px;font-size:13px">Click the photo to choose what stays sharp.</p>' : ''}${ks.map((k) => `<label class="sl${s[k] ? ' ch' : ''}"><span>${LABEL[k]}</span><input type="range" min="${k === 'dBlur' ? 0 : -100}" max="100" value="${s[k]}" data-k="${k}" id="sl-${k}"><output>${s[k]}</output></label>`).join('')}`).join('')}${pic.depth ? '<h4>Portrait light</h4><div class="po" style="margin:0 -18px"></div>' : ''}<h4>Crop</h4><div class="cr" style="margin:0 -18px"></div><h4>Markup</h4><div class="mp" style="margin:0 -18px"></div><h4>Fun</h4><div class="f" style="margin:0 -18px"></div>
           <div class="row" style="padding:16px 0 0"><button class="pill" data-a="copy">${I.copy} Copy edits</button><button class="pill" data-a="paste" ${E.paste ? '' : 'disabled'}>Paste</button></div>
           ${device === 'web' ? '<div class="keys"><kbd>\\</kbd> hold to compare · <kbd>A</kbd> auto · <kbd>R</kbd> turn · <kbd>S</kbd> straighten · <kbd>G</kbd> next grid · <kbd>H</kbd> history<br><kbd>C</kbd> copy edits · <kbd>V</kbd> paste · <kbd>←</kbd> <kbd>→</kbd> next photo<br>Double-click a slider to reset it</div>' : ''}`;
         scopeChips($('.sc', side));
-        if (pic.depth) portraitPanel($('.po', side)); looksPanel($('.l', side)); cropPanel($('.cr', side)); funPanel($('.f', side)); if (clip) clipPanel($('.c', side)); side.scrollTop = keep;
+        if (pic.depth) portraitPanel($('.po', side)); looksPanel($('.l', side)); cropPanel($('.cr', side)); markPanel($('.mp', side)); funPanel($('.f', side)); if (clip) clipPanel($('.c', side)); side.scrollTop = keep;
         const cr = $('.cr', side); cr.onpointerenter = () => { cropping = true; paint(); }; cr.onpointerleave = () => { cropping = false; paint(); }; cr.onfocusin = cr.onpointerenter; cr.onfocusout = cr.onpointerleave;
         $$('[data-k]', side).forEach((r) => { const show = () => { r.nextElementSibling.textContent = r.value; r.parentNode.classList.toggle('ch', +r.value !== 0); }; r.oninput = () => { E.knob = r.dataset.k; if (DEPTH.includes(E.knob)) wantFocus(); showPhoto(); s[r.dataset.k] = +r.value; show(); paint(); }; r.onchange = () => { commit(); bar(); }; r.ondblclick = () => { r.value = s[r.dataset.k] = 0; show(); commit(); bar(); paint(); }; });
         $$('[data-r]', side).forEach((b) => b.onclick = (e) => { e.preventDefault(); G[b.dataset.r].forEach((k) => s[k] = 0); commit(`${b.dataset.r} reset`); refresh(); });
@@ -371,13 +384,13 @@
       view.insertAdjacentHTML('beforeend', `<div class="tag">${LABEL[E.knob]} ${s[E.knob] > 0 ? '+' : ''}${s[E.knob]}</div>`);
       if (wheel) { const i = Engine.KEYS.indexOf(E.knob), a = clamp(i - 2, 0, Engine.KEYS.length - 5); view.insertAdjacentHTML('beforeend', `<div class="wheel">${Engine.KEYS.slice(a, a + 5).map((k) => `<div class="${k === E.knob ? 'on' : ''}"><span>${LABEL[k]}</span><span>${s[k]}</span></div>`).join('')}</div>`); }
     };
-    const open = async (i) => { E.at = i; sel = -1; cutting = null; const p = await Engine.load(P(cur().k), DEPTHS[cur().k]); await Lens.ready; if (!alive) return; pic = p; hist(); t = st().t0; if (cur().clip && variant === 'simple') E.tool = 'clip'; refresh(); };
+    const open = async (i) => { E.at = i; sel = -1; Markup.S.sel = -1; cutting = null; const p = await Engine.load(P(cur().k), DEPTHS[cur().k]); await Lens.ready; if (!alive) return; pic = p; hist(); t = st().t0; if (cur().clip && variant === 'simple') E.tool = 'clip'; refresh(); };
 
     // On the photo: hold to compare, drag to crop or aim an effect; in "On the photo" the drag is the whole editor.
     let lastTap = 0, hold, pinch = new Map();
     drag(view, {
       start: (e) => {
-        if (e.target.closest('.stk,.split,.cutter')) return false;
+        if (e.target.closest('.stk,.split,.cutter,.inkpad')) return false;
         if (sel >= 0) { sel = -1; stickers(); }
         const s = st(); clearTimeout(hold); down = e;
         const worn = s.lens !== 'none' && E.fun === 'lenses' && (E.tool === 'fun' || side), cropping = (E.tool === 'crop' || worn) && variant !== 'touch', aim = aims.has(s.fx) && (E.tool === 'fun' || side);
@@ -412,10 +425,15 @@
 
     const LOOKKEYS = [...Engine.KEYS, ...DEPTH, 'dAt', 'light', 'lightAmt', 'look', 'lookAmt', 'fx', 'fxAmt'];
     const act = {
-      undo: () => { step(-1); refresh(); }, redo: () => { step(1); refresh(); },
+      undo: () => { step(-1); Markup.S.sel = -1; refresh(); }, redo: () => { step(1); Markup.S.sel = -1; refresh(); },
       split: () => { split = split == null ? 0.5 : null; overlay(); bar(); paint(); },
       swap: () => go(variant === 'pro' ? 'simple' : 'pro'), auto: () => doAuto(), map: () => { E.map = !E.map; if (E.map) wantFocus(); refresh(); mapHint(); }, log: () => { E.log = !E.log; log(); paint(); },
-      save: () => { const s = st(); toast(dev, s.fx !== 'none' || s.lens !== 'none' || s.stickers.length ? 'Saved as a new photo, stacked with the original' : 'Saved. The original is kept, undo any time.'); },
+      save: () => { const s = st(); toast(dev, s.fx !== 'none' || s.lens !== 'none' || s.stickers.length ? 'Saved as a new photo, stacked with the original' : 'Saved. The original file is kept, go back any time.'); },
+      ways: () => {
+        const b = $('[data-a=ways]', dev), was = $('.ways', dev); if (was) { was.remove(); return b.setAttribute('aria-expanded', 'false'); } b.setAttribute('aria-expanded', 'true');
+        $('.bar', dev).insertAdjacentHTML('beforeend', `<div class="ways" role="menu"><button role="menuitem" data-a="save"><b>Save</b><small>This photo shows your edit everywhere. The original file is kept, so you can go back at any time.</small></button><button role="menuitem" data-a="copyall"><b>Save a copy</b><small>Makes a new photo with your edit, stacked with this one. This one stays exactly as it is.</small></button></div>`);
+      },
+      copyall: () => toast(dev, 'Saved as a new photo, stacked with the original'),
       copyof: () => toast(dev, `Step ${hist().i} saved as a new photo, stacked with the original`),
       play: () => { playing = !playing; $$('[data-a=play]', dev).forEach((b) => b.innerHTML = I[playing ? 'pause' : 'play']); paint(); },
       mute: () => { const s = st(); s.mute = !s.mute; $$('[data-a=mute]', dev).forEach((b) => b.innerHTML = I[s.mute ? 'mute' : 'sound']); },
@@ -423,7 +441,7 @@
       copy: () => { E.paste = Object.fromEntries(LOOKKEYS.map((k) => [k, st()[k]])); $('[data-a=paste]', dev).disabled = false; toast(dev, 'Edits copied. Open another photo and paste.'); },
       paste: () => { if (!E.paste) return; Object.assign(st(), E.paste); commit('Edits pasted'); refresh(); toast(dev, 'Edits pasted'); },
     };
-    const click = (e) => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a]?.(); };
+    const click = (e) => { const b = e.target.closest('[data-a]'); if (b?.dataset.a !== 'ways') { $('.ways', dev)?.remove(); $('[data-a=ways]', dev)?.setAttribute('aria-expanded', 'false'); } if (b) act[b.dataset.a]?.(); };
     dev.addEventListener('click', click);
     const key = (e) => {
       if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range') return; if (e.target.isContentEditable) return;
@@ -446,7 +464,7 @@
     id: 'editor', title: 'Editor', mount, best: { simple: 'phone', touch: 'phone', pro: 'web' },
     lead: 'One editor with an easy front and a deep back. Every version works on the same edit, so you can switch between them halfway through.',
     variants: [
-      ['simple', 'One tap first', 'Pick a look, then nudge it with the dial. Portrait blurs or lights what is behind, Crop can straighten by itself (try the bench by the bay), Fun has 21 lenses and every emoji, and the clock shows each step you made. On a wide screen, Everything opens all of it at once.'],
+      ['simple', 'One tap first', 'Pick a look, then nudge it with the dial. Portrait blurs or lights what is behind, Crop can straighten by itself (try the bench by the bay), Markup draws arrows, notes and highlights as on the iPhone, Fun has 21 lenses and every emoji, and the clock shows each step you made. On a wide screen, Everything opens all of it at once.'],
       ['touch', 'On the photo', 'No panels. The photo is the control: slide up or down to choose, sideways to change, double-tap for Auto.'],
       ['pro', 'Everything open', 'For photographers: four kinds of histogram, every slider, depth, presets, copy and paste between photos, before and after, keys. On the web it is one button away from the simple editor, on the same edit.'],
     ],

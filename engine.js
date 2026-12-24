@@ -2,7 +2,7 @@
 window.Engine = (() => {
   const KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'warmth', 'tint', 'saturation', 'vibrance', 'sharpness', 'fade', 'vignette', 'grain'];
   const FX = ['none', 'pixel', 'comic', 'glitch', 'vhs', 'bulge', 'mirror', 'thermal', 'duotone', 'miniature', 'sketch', 'water'];
-  const blank = () => ({ ...Object.fromEntries(KEYS.map((k) => [k, 0])), look: 'none', lookAmt: 100, fx: 'none', fxAmt: 60, fxX: 0.5, fxY: 0.5, turn: 0, tilt: 0, flip: 1, aspect: 'original', free: 1, zoom: 1, cx: 0.5, cy: 0.5, stickers: [], dBlur: 0, dLight: 0, dAt: null, light: 'natural', lightAmt: 70, px: 0.5, py: 0.4, pd: 0.12, lens: 'none', lx: 0.5, ly: 0.4, ld: 0.12 });
+  const blank = () => ({ ...Object.fromEntries(KEYS.map((k) => [k, 0])), look: 'none', lookAmt: 100, fx: 'none', fxAmt: 60, fxX: 0.5, fxY: 0.5, turn: 0, tilt: 0, flip: 1, aspect: 'original', free: 1, zoom: 1, cx: 0.5, cy: 0.5, stickers: [], marks: [], dBlur: 0, dLight: 0, dAt: null, light: 'natural', lightAmt: 70, px: 0.5, py: 0.4, pd: 0.12, lens: 'none', lx: 0.5, ly: 0.4, ld: 0.12 });
   // Portrait lights. They need the depth map, and look best with a face to aim at.
   const LIGHTS = { natural: 'Natural', studio: 'Studio', contour: 'Contour', stage: 'Stage', stagemono: 'Stage mono', highkey: 'High-key' };
   const LOOKS = {
