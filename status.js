@@ -8,7 +8,7 @@ window.STATUS = {
       { pr: 1549, t: 'Crop tools, on the web', s: 'Straighten by hand or automatically, draw a box, and seven kinds of guide lines' },
       { pr: 1555, t: 'Portrait blur and lights, on the web', s: 'A lens blur, light behind, six lights and the depth map' },
       { pr: 1556, t: 'Looks, Auto and the crop tools on iPhone and Android', s: 'The same looks, sliders and guide lines in both apps' },
-      { state: 'Being tested', t: 'Portrait on iPhone and Android', s: 'The same blur and lights in both apps' },
+      { pr: 1557, t: 'Portrait on iPhone and Android', s: 'The same blur and lights in both apps' },
       { state: 'Not started', t: 'Lenses and stickers, presets', s: 'One pull request each' },
       { state: 'Not started', t: 'Presets on many photos', s: 'After presets' },
     ],
