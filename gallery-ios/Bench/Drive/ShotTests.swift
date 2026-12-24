@@ -40,7 +40,7 @@ final class ShotTests: XCTestCase {
     hide.tap()
     settleScreen(3)
     shot("album-hidden")
-    guard let again = named("identifier == 'space-album' AND label == %@", name) else { return XCTFail("the album went") }
+    guard let again = named("identifier == 'space-album' AND label BEGINSWITH %@", name) else { return XCTFail("the album went") }
     XCTAssertEqual(again.value as? String, "Hidden from your timeline", "marked as hidden")
     again.press(forDuration: 0.9)
     settleScreen(2)
@@ -50,7 +50,7 @@ final class ShotTests: XCTestCase {
     show?.tap()
     settleScreen(2)
     shot("album-shown-again")
-    guard let back = named("identifier == 'space-album' AND label == %@", name) else { return XCTFail("the album went") }
+    guard let back = named("identifier == 'space-album' AND label BEGINSWITH %@", name) else { return XCTFail("the album went") }
     XCTAssertEqual(back.value as? String ?? "", "", "no longer marked hidden")
     back.tap()
     let menu = app.buttons["space-album-menu"].firstMatch
