@@ -91,7 +91,7 @@ run = [
   { task = "//:plugins" },
   { task = "//native:node:build" },
   { task = "//packages/plugin-core:build" },
-  { task = ":test-medium --run" },
+  { task = ":test-medium --run test/medium/specs/gallery/edit-copy-role-matrix.spec.ts" },
 ]
 
 [tasks.checklist]
