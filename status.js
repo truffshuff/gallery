@@ -27,8 +27,8 @@ window.STATUS = {
   create: {
     work: [
       { pr: 1535, t: 'Create on the web: collages', s: 'Six layouts, four shapes, saved as a new photo' },
-      { state: 'In progress', t: 'Create on iPhone and Android', s: 'The same page in both apps, with the phone’s own model for loose sentences' },
-      { state: 'Not started', t: 'Films with music', s: 'After the phone apps' },
+      { pr: 1553, t: 'Create on iPhone and Android', s: 'The same page in both apps. A finished collage waits on the phone until the server has it' },
+      { state: 'Not started', t: 'Films with music', s: 'Next for Create' },
     ],
     choices: [
       { q: 'What can you start from?', is: 'A sentence, one of today’s memories, or photos you selected', v: 'photos', by: 'chosen', pr: 1535, why: 'Gallery already knows trips, people and themes, so the first tap can show a finished result.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
@@ -79,11 +79,11 @@ window.STATUS = {
   describe: {
     work: [
       { pr: 1535, t: 'Describe it, at the top of Create', s: 'The server reads the sentence, in ten languages, and shows what it understood' },
-      { state: 'In progress', t: 'Describe it on iPhone and Android', s: 'With help from the phone’s own model where there is one' },
+      { pr: 1553, t: 'Describe it on iPhone and Android', s: 'On iPhone with help from Apple’s own model. On Android the server’s rules alone for now' },
     ],
     choices: [
       { q: 'What understands the sentence?', is: 'Your own Gallery server', v: 'ask', by: 'chosen', pr: 1535, why: 'It matches people, places and dates and gives the rest to the search Gallery already has. No language model, so it works on every server.', or: [['A model the admin connects', '', 'For example Ollama at home. Works on the web too, but someone has to run it.'], ['A cloud service', '', 'The best at language, but your words leave the house. Only if the admin sets it up.']] },
-      { q: 'And a long, loose sentence on a phone?', is: 'The phone’s own model tidies it up first', v: 'siri', by: 'decided', why: 'It only picks out words you typed. The server still works out the dates and finds the photos. Nothing leaves the phone except the tidy sentence, to your own server.', or: [['Only the server’s rules', 'ask', 'What phones without a model do.'], ['The model does everything', '', 'Tried with Apple’s: it got dates wrong and added some nobody asked for.']] },
+      { q: 'And a long, loose sentence on a phone?', is: 'The iPhone’s own model picks out the words a photo could show', v: 'siri', by: 'chosen', pr: 1553, why: 'It only picks words you typed. The server still works out the dates and finds the photos. Your sentence goes to your own server and nowhere else. Android needs a Google library for this, which is a question for the maintainers.', or: [['Only the server’s rules', 'ask', 'What phones without a model do.'], ['The model does everything', '', 'Tried with Apple’s: it got dates wrong and added some nobody asked for.']] },
       { q: 'What if it is not sure?', is: 'It shows what it understood, and asks which Max you mean', v: 'ask', by: 'chosen', pr: 1535, why: 'A wrong guess you can see is easy to fix.', or: [['Guess', '', 'Quicker, and annoying when it is wrong.']] },
       { q: 'Where is the box?', is: 'At the top of Create', by: 'chosen', pr: 1535, why: 'It is another way to start the same thing.', or: [['On its own page', 'ask', 'More visible, but one more place to visit.'], ['In Search', '', 'You already type there. Easy to mix up with looking for photos.']] },
     ],
