@@ -1,7 +1,15 @@
 // Stickers, and lenses that sit on a face. Everything is drawn for this page.
 {
   const svg = (w, h, s) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 4}" height="${h * 4}" viewBox="0 0 ${w} ${h}">${s}</svg>`;
+  const tint = (a) => [100, 90, `<path d="M50 88C6 56-4 30 12 12 26-2 44 4 50 20 56 4 74-2 88 12c16 18 6 44-38 76z" fill="${a}"/><path d="M20 20q8-10 18-6" stroke="#fff9" stroke-width="6" stroke-linecap="round" fill="none"/>`];
   const ART = {
+    ovals: [120, 52, '<path d="M50 20q10-7 20 0v10q-10-6-20 0z" fill="#ecebe6"/><ellipse cx="29" cy="26" rx="28" ry="24" fill="#f4f3ee" stroke="#c9c7bd" stroke-width="1.5"/><ellipse cx="91" cy="26" rx="28" ry="24" fill="#f4f3ee" stroke="#c9c7bd" stroke-width="1.5"/><ellipse cx="29" cy="26" rx="20" ry="16" fill="#101113"/><ellipse cx="91" cy="26" rx="20" ry="16" fill="#101113"/><path d="M16 20q8-8 18-5M78 20q8-8 18-5" stroke="#fff5" stroke-width="3" stroke-linecap="round" fill="none"/>'],
+    daisy: [60, 60, '<g fill="#ffc62e"><ellipse cx="30" cy="14" rx="9" ry="13"/><ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(72 30 30)"/><ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(144 30 30)"/><ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(216 30 30)"/><ellipse cx="30" cy="14" rx="9" ry="13" transform="rotate(288 30 30)"/></g><circle cx="30" cy="30" r="6" fill="#c8571b"/>'],
+    smiley: [60, 60, '<circle cx="30" cy="30" r="25" fill="none" stroke="#17140f" stroke-width="4"/><ellipse cx="22" cy="23" rx="3" ry="5" fill="#17140f"/><ellipse cx="38" cy="23" rx="3" ry="5" fill="#17140f"/><path d="M16 35q14 15 28 0" fill="none" stroke="#17140f" stroke-width="4" stroke-linecap="round"/>'],
+    smileylight: [60, 60, '<circle cx="30" cy="30" r="25" fill="none" stroke="#fffdf5" stroke-width="4"/><ellipse cx="22" cy="23" rx="3" ry="5" fill="#fffdf5"/><ellipse cx="38" cy="23" rx="3" ry="5" fill="#fffdf5"/><path d="M16 35q14 15 28 0" fill="none" stroke="#fffdf5" stroke-width="4" stroke-linecap="round"/>'],
+    doodle: [100, 100, '<path d="M50 94C28 74 6 52 8 28 10 8 34 2 44 22q4 8 4 18 4-24 20-32c16-7 28 6 24 22-5 24-24 42-42 64q4 1 6 3" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'],
+    sparkheart: [110, 100, '<path d="M50 88C6 56-4 30 12 12 26-2 44 4 50 20 56 4 74-2 88 12c16 18 6 44-38 76z" fill="#ff4fb4"/><path d="M50 88C6 56-4 30 12 12c-4 24 14 48 38 76z" fill="#e02a96"/><g fill="#ffd84d"><path d="M90 0l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M16 56l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/></g>'],
+    hred: tint('#f0343f'), hpurple: tint('#a24bff'), hyellow: tint('#ffd02e'), hgreen: tint('#35d14a'), hpink: tint('#ff56b8'),
     shades: [100, 36, '<path d="M4 6h92l-3 8H7z" fill="#ff4d6d"/><path d="M6 8h38l-3 18q-3 8-14 8T10 26z" fill="#16171b" stroke="#ff4d6d" stroke-width="3"/><path d="M56 8h38l-4 18q-3 8-14 8T59 26z" fill="#16171b" stroke="#ff4d6d" stroke-width="3"/><path d="M12 12h12l-8 14z" fill="#fff4"/><path d="M62 12h12l-8 14z" fill="#fff4"/>'],
     googly: [100, 48, '<circle cx="24" cy="24" r="23" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="76" cy="24" r="23" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="29" cy="31" r="11" fill="#111"/><circle cx="68" cy="29" r="11" fill="#111"/><circle cx="32" cy="27" r="3" fill="#fff"/><circle cx="71" cy="25" r="3" fill="#fff"/>'],
     party: [100, 124, '<path d="M50 12L92 112Q50 126 8 112z" fill="#e8476a"/><path d="M50 12L92 112Q76 118 62 119z" fill="#c22f52"/><path d="M36 46l24-10 5 13-36 14zM22 78l52-20 6 14-64 24z" fill="#ffd84d"/><circle cx="50" cy="12" r="11" fill="#fff"/>'],
@@ -42,15 +50,26 @@
   // n: its name, at: [x, y, width] from between the eyes, in eye distances.
   const S = (n, at, w = 0.2) => ({ n, at, w });
   window.STICKERS = {
-    Face: { shades: S('Shades', [0, 0.05, 2.5]), googly: S('Googly', [0, 0, 2.1]), hearteyes: S('Heart eyes', [0, 0, 2.2]), monocle: S('Monocle', [0.55, 0.2, 1.1]), tash: S('Moustache', [0.1, 1, 1.9]), rednose: S('Red nose', [0, 0.7, 0.7]), whiskers: S('Whiskers', [0, 0.75, 3]) },
+    Face: { shades: S('Shades', [0, 0.05, 2.5]), googly: S('Googly', [0, 0, 2.1]), hearteyes: S('Heart eyes', [0, 0, 2.2]), ovals: S('Oval shades', [0, 0.05, 2.7]), monocle: S('Monocle', [0.55, 0.2, 1.1]), tash: S('Moustache', [0.1, 1, 1.9]), rednose: S('Red nose', [0, 0.7, 0.7]), whiskers: S('Whiskers', [0, 0.75, 3]) },
     Hats: { party: S('Party hat', [-0.35, -2.15, 1.7]), crown: S('Crown', [-0.2, -1.6, 2]), cowboy: S('Cowboy', [-0.1, -1.7, 3.4]), santa: S('Santa', [0.1, -1.7, 2.8]), flowers: S('Flowers', [-0.1, -1.4, 3.2]), bow: S('Bow', [0.8, -1.5, 1.3]) },
     Words: { say: S('five more', [2.8, -2, 2.8], 0.32), boop: S('boop!', [2.8, -2, 2.8], 0.32), best: S('best day', null, 0.34), good: S('good boy', null, 0.34), weekend: S('weekend', null, 0.34), wow: S('WOW', null, 0.24) },
     Seasons: { flake: S('Snow'), blossom: S('Blossom'), sun: S('Sun'), leaf: S('Leaf'), pumpkin: S('Pumpkin') },
-    More: { heart: S('Heart'), star: S('Star'), paw: S('Paw'), plane: S('Plane'), pin: S('Pin'), butterfly: S('Butterfly') },
+    More: { heart: S('Heart'), doodle: S('Drawn heart'), sparkheart: S('Sparkling heart'), daisy: S('Yellow flower', null, 0.12), smiley: S('Smiley', null, 0.12), star: S('Star'), paw: S('Paw'), plane: S('Plane'), pin: S('Pin'), butterfly: S('Butterfly') },
   };
   window.stickerArt = (k) => (ART[k] ? markup(k) : '');
 
-  // Lenses: parts sit at [art, x, y, width, turn], fall and fly are what moves, warp bends the photo itself.
+  // Spots over a face, clear of the eyes and mouth: x, y, size.
+  const SPOTS = [[0, -1.4, 1], [-0.62, -1.12, 0.95], [0.52, -1.05, 1], [-0.1, -0.68, 1.1], [0.98, -0.62, 0.9], [-1.02, -0.72, 0.8], [-0.04, 0.36, 1.05], [-0.72, 0.5, 1], [0.66, 0.62, 1.1], [1.06, 0.2, 0.9], [-1.1, 0.05, 0.85], [-0.98, 0.95, 0.8], [0.98, 0.95, 0.85], [-0.6, 1.38, 0.9], [0.52, 1.45, 0.9], [0, 1.85, 1.05]];
+  const blush = (c, x, y, d) => {
+    c.save(); c.globalCompositeOperation = 'soft-light';
+    for (const k of [-0.78, 0.78]) { const g = c.createRadialGradient(x + k * d, y + 0.62 * d, 0, x + k * d, y + 0.62 * d, d * 0.62); g.addColorStop(0, '#ff4a6298'); g.addColorStop(1, '#ff5a6e00'); c.fillStyle = g; c.fillRect(x + (k - 0.7) * d, y - 0.1 * d, d * 1.4, d * 1.4); }
+    c.restore(); c.fillStyle = '#7a3b2470'; for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(x + (rnd(i, 7) - 0.5) * d * 2, y + d * (0.4 + rnd(i, 8) * 0.42), Math.max(0.5, d * 0.018), 0, 7); c.fill(); }
+  };
+  // Sun through a blind: soft because it is drawn tiny and stretched.
+  const blinds = (() => { const c = document.createElement('canvas'), w = c.width = 90, h = c.height = 120, x = c.getContext('2d'); x.fillStyle = '#ff9d62'; x.rotate(-0.015); for (let y = -4; y < h + 6; y += 9.4) { x.fillRect(5, y, 10.5, 5.6); x.save(); x.transform(1, -0.035, 0, 1, 0, 1.6); x.fillRect(33, y, 26, 5.4); x.fillRect(60.5, y, 40, 5.4); x.restore(); } return c; })();
+  const scratches = (c, w, h) => { c.lineCap = 'round'; for (let i = 0; i < 26; i++) { const x = rnd(i, 11) * w, y = rnd(i, 12) * h, l = w * (0.004 + rnd(i, 13) ** 3 * 0.035), a = rnd(i, 14) * 6.3; c.strokeStyle = `rgba(255,250,240,${0.45 + rnd(i, 15) * 0.5})`; c.lineWidth = w * (0.0012 + rnd(i, 16) * 0.0018); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a + 0.6) * l * 0.6, y + Math.sin(a + 0.6) * l * 0.6, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } };
+
+  // Lenses: tone is a mood for the whole photo, on top of the sliders; over is drawn on it. Parts sit at [art, x, y, width, turn], fall and fly are what moves, warp bends the photo itself.
   const LENS = {
     cat: ['Cat', { parts: [['catears', 0, -1.55, 3.3], ['whiskers', 0, 0.75, 3]] }],
     bunny: ['Bunny', { parts: [['bunnyears', 0, -2.3, 2.6], ['bunnynose', 0, 0.95, 1.5]] }],
@@ -65,11 +84,19 @@
     sleepy: ['Sleepy', { parts: [['nightcap', 0.25, -1.75, 3]], zs: true }],
     rainbow: ['Rainbow', { warp: 3, parts: [['rainbow', 0.05, 2.9, 1.1]] }],
     butterflies: ['Butterflies', { orbit: ['butterfly', 6] }],
+    softheart: ['Soft heart', { tone: { saturation: -34, fade: 34, contrast: -8, exposure: -12, warmth: 5, grain: 34, sharpness: -30 }, over: (c, w, h, x, y, d, put) => { const s = Math.min(w, h) * 0.15; put('doodle', x, Math.max(h * 0.3, Math.min(h * 0.86, y + d * 3)), s); } }],
+    freckles: ['Flower freckles', { tone: { warmth: 12, fade: 26, saturation: -6, exposure: 5, tint: 8 }, spots: 'daisy', blush: true }],
+    blinds: ['Golden blinds', { tone: { exposure: -18, saturation: -12, contrast: 6, fade: 8 }, blush: true, over: (c, w, h) => { c.imageSmoothingQuality = 'high'; const k = Math.max(w / 90, h / 120); for (const [how, a] of [['overlay', 0.85], ['screen', 0.3]]) { c.globalCompositeOperation = how; c.globalAlpha = a; c.drawImage(blinds, 0, 0, w, 120 * k * (w / (90 * k))); if (120 * w / 90 < h) c.drawImage(blinds, 0, 120 * w / 90, w, 120 * w / 90); } } }],
+    smileys: ['Smiley film', { tone: { warmth: 14, fade: 38, saturation: -20, contrast: -6, grain: 38, sharpness: -30 }, spots: 'smiley', blush: true, over: (c, w, h) => scratches(c, w, h) }],
+    halo: ['Heart halo', { tone: { warmth: 10, tint: 6, fade: 22, saturation: -8, grain: 34 }, blush: true, parts: [['sparkheart', -0.8, -2.05, 0.72, -0.25], ['sparkheart', 0, -2.3, 0.42], ['sparkheart', 0.75, -2.05, 0.7, 0.2], ['sparkheart', -1.35, -1.35, 0.85, -0.35], ['sparkheart', -0.1, -1.45, 0.92, 0.08], ['sparkheart', 1.05, -1.25, 0.9, 0.3], ['sparkheart', 1.75, -1.5, 0.5, 0.35]] }],
+    retro: ['Retro shades', { tone: { exposure: 14, warmth: 12, vibrance: 24, fade: 14, contrast: -6 }, parts: [['ovals', 0, 0.1, 2.75, 0.06], ['hpurple', -1.25, -1.1, 0.75, -0.1], ['hpurple', -0.7, -1.65, 0.5, 0.15], ['hred', 0.02, -1.4, 0.72], ['hyellow', 0.45, -2, 0.46, 0.2], ['hpink', -0.6, -1.05, 0.3], ['hred', -0.38, -1.25, 0.26, -0.3], ['hpink', 0.42, -1.05, 0.34, 0.2], ['hgreen', 1.05, -1.2, 0.42, 0.25], ['hpink', 1.45, -1.1, 0.24, 0.4], ['hyellow', 0.82, -0.62, 0.48, 0.3], ['hgreen', 1.25, -0.68, 0.36, 0.1]] }],
+    clock: ['Time stamp', { tone: { exposure: -14, warmth: 14, saturation: -22, contrast: -4, fade: 16 }, over: (c, w, h, x, y, d, put, time) => { const s = Math.min(w, h) * 0.1; c.font = `600 ${s}px "Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#0006'; c.shadowBlur = s * 0.2; c.fillStyle = '#fff'; c.fillText(Lens.stamp || '22:49', x, Math.max(h * 0.3, Math.min(h * 0.86, y + d * 3))); } }],
+    wide: ['Wide grin', { warp: 4, tone: { exposure: 16, fade: 12, saturation: -10 } }],
   };
   const pics = {}, jobs = Object.keys(ART).map((k) => new Promise((ok) => { const im = pics[k] = new Image(); im.onload = im.onerror = ok; im.src = 'data:image/svg+xml,' + encodeURIComponent(markup(k)); }));
   const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return v - Math.floor(v); };
   window.Lens = {
-    LIST: ['none', ...Object.keys(LENS)], name: (k) => LENS[k]?.[0] || 'None', warp: (k) => LENS[k]?.[1].warp || 0,
+    LIST: ['none', 'freckles', 'blinds', 'softheart', 'smileys', 'halo', 'retro', 'clock', 'wide', ...Object.keys(LENS)].filter((k, i, l) => l.indexOf(k) === i), name: (k) => LENS[k]?.[0] || 'None', tone: (k) => LENS[k]?.[1].tone || {}, warp: (k) => LENS[k]?.[1].warp || 0,
     moves: (k) => { const l = LENS[k]?.[1] || {}; return !!(l.fall || l.rise || l.twinkle || l.zs || l.orbit); },
     ready: Promise.all(jobs),
     // x, y: between the eyes, d: how far apart they are, in pixels of the canvas.
@@ -79,6 +106,12 @@
       const many = (n, f) => { for (let i = 0; i < n; i++) f(i, (time * (0.10 + rnd(i, 3) * 0.08) + rnd(i, 1)) % 1); };
       const u = Math.max(d * 0.5, w * 0.03);
       if (l.orbit) many(l.orbit[1], (i) => { const a = time * 0.7 + i * 6.283 / l.orbit[1], back = Math.sin(a) < 0; if (back) put(l.orbit[0], x + Math.cos(a) * d * 2.5, y - d * 0.9 + Math.sin(a) * d * 0.7 + Math.sin(time * 2 + i) * d * 0.2, d * 0.7, Math.cos(a) * 0.3, 0.85, 0.55 + 0.45 * Math.abs(Math.sin(time * 7 + i))); });
+      if (l.blush) { c.save(); blush(c, x, y, d); c.restore(); }
+      // Spots shrink towards the side of the face, as if they were painted on it.
+      let spot = l.spots;
+      if (spot === 'smiley') { const r = Math.max(2, Math.round(d)), q = c.getImageData(Math.max(0, Math.min(w - r, Math.round(x - r / 2))), Math.max(0, Math.min(h - r, Math.round(y))), r, r).data; let n = 0; for (let i = 1; i < q.length; i += 4) n += q[i]; if (n / (q.length / 4) < 74) spot = 'smileylight'; }
+      if (spot) SPOTS.forEach(([a, b, k], i) => { const wide = Math.sqrt(Math.max(0.12, 1 - (a / 1.25) ** 2)); c.save(); c.translate(x + a * d, y + b * d); c.scale(wide, 1); put(spot, 0, 0, d * 0.36 * k, (rnd(i, 9) - 0.5) * 0.9); c.restore(); });
+      if (l.over) { c.save(); l.over(c, w, h, x, y, d, put, time); c.restore(); }
       (l.parts || []).forEach(([k, px, py, wide, turn = 0]) => put(k, x + px * d, y + py * d, wide * d, turn));
       if (l.fall) many(l.fall[1], (i, t) => put(l.fall[0], (rnd(i, 2) + Math.sin(time + i) * 0.03) * w, (t * 1.2 - 0.1) * h, u * (0.7 + rnd(i, 4) * 0.7), time * (rnd(i, 5) - 0.5), 0.95));
       if (l.rise) many(l.rise[1], (i, t) => put(l.rise[0], x + (rnd(i, 2) - 0.5) * d * 4.5 + Math.sin(time * 1.5 + i) * d * 0.2, y - d * 0.3 - t * d * 3.6, u * (0.6 + rnd(i, 4) * 0.7), Math.sin(time + i) * 0.3, Math.min(1, (1 - t) * 2)));

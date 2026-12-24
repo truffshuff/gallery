@@ -2,7 +2,9 @@
 window.Engine = (() => {
   const KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'warmth', 'tint', 'saturation', 'vibrance', 'sharpness', 'fade', 'vignette', 'grain'];
   const FX = ['none', 'pixel', 'comic', 'glitch', 'vhs', 'bulge', 'mirror', 'thermal', 'duotone', 'miniature', 'sketch', 'water'];
-  const blank = () => ({ ...Object.fromEntries(KEYS.map((k) => [k, 0])), look: 'none', lookAmt: 100, fx: 'none', fxAmt: 60, fxX: 0.5, fxY: 0.5, turn: 0, tilt: 0, flip: 1, aspect: 'original', free: 1, zoom: 1, cx: 0.5, cy: 0.5, stickers: [], dBlur: 0, dLight: 0, dAt: null, lens: 'none', lx: 0.5, ly: 0.4, ld: 0.12 });
+  const blank = () => ({ ...Object.fromEntries(KEYS.map((k) => [k, 0])), look: 'none', lookAmt: 100, fx: 'none', fxAmt: 60, fxX: 0.5, fxY: 0.5, turn: 0, tilt: 0, flip: 1, aspect: 'original', free: 1, zoom: 1, cx: 0.5, cy: 0.5, stickers: [], dBlur: 0, dLight: 0, dAt: null, light: 'natural', lightAmt: 70, px: 0.5, py: 0.4, pd: 0.12, lens: 'none', lx: 0.5, ly: 0.4, ld: 0.12 });
+  // Portrait lights. They need the depth map, and look best with a face to aim at.
+  const LIGHTS = { natural: 'Natural', studio: 'Studio', contour: 'Contour', stage: 'Stage', stagemono: 'Stage mono', highkey: 'High-key' };
   const LOOKS = {
     none: ['Original', {}],
     lively: ['Lively', { contrast: 18, vibrance: 45, saturation: 8, shadows: 15 }],
@@ -18,14 +20,15 @@ window.Engine = (() => {
   };
   const gl = document.createElement('canvas').getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false });
   const vs = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
-  const fs = `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 img,box,ctr,fp;uniform float ang,flip,fx,amt,time;uniform float p[12];uniform sampler2D dt;uniform vec4 dep;uniform float dl,clipw,warp,wd;uniform vec3 ch;uniform vec2 wq;
+  const fs = `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 img,box,ctr,fp;uniform float ang,flip,fx,amt,time;uniform float p[12];uniform sampler2D dt;uniform vec4 dep;uniform float dl,clipw,warp,wd;uniform vec3 ch;uniform vec2 wq;uniform float lit,litA;uniform vec3 face;
   const vec3 L=vec3(.2126,.7152,.0722);
   float rnd(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
   vec2 mapuv(vec2 q){vec2 d=(q-.5)*box;d.x*=flip;float c=cos(ang),s=sin(ang);return clamp(ctr+vec2(c*d.x-s*d.y,s*d.x+c*d.y)/img,.001,.999);}
   vec3 S(vec2 q){return texture2D(t,mapuv(q)).rgb;}
   float lum(vec2 q){return dot(S(q),L);}
   float D(vec2 q){return texture2D(dt,mapuv(q)).r;}
-  float coc(float z){return smoothstep(.05,.45,abs(z-dep.y))*dep.x*17.;}
+  float coc(float z){return smoothstep(.05,.34,abs(z-dep.y))*dep.x*30.;}
+  float who(vec2 q){return smoothstep(.48,.7,D(q)/max(dep.y,.05));}
   vec2 pull(vec2 q,vec2 c,float R,float k,vec2 e){vec2 d=(q-c)*e;float r=length(d)/R;return r<1.?c+d*mix(k,1.,smoothstep(0.,1.,r))/e:q;}
   bool is(float n){return abs(fx-n)<.5;}
   void main(){
@@ -34,6 +37,7 @@ window.Engine = (() => {
     vec2 e=vec2(asp,1.);
     if(warp>.5&&warp<1.5){vec2 o=vec2(wd*.5/asp,0.);q=pull(q,wq-o,wd*.62,.34,e);q=pull(q,wq+o,wd*.62,.34,e);}
     else if(warp>1.5&&warp<2.5)q=pull(q,wq+vec2(0.,wd*.4),wd*2.1,2.1,e);
+    else if(warp>3.5){vec2 c0=wq+vec2(0.,wd*.75),u=(q-c0)*e/(wd*2.1);float r=length(u);if(r<1.){float k=1.-smoothstep(.25,1.,r);q=c0+u*vec2(mix(1.,.72,k),mix(1.,1.32,k))*wd*2.1/e;q=pull(q,wq+vec2(0.,wd*1.05),wd*.95,.62,e);}}
     else if(warp>2.5)q=pull(q,wq+vec2(0.,wd*1.05),wd*1.15,.42,e);
     if(is(1.)){float n=mix(160.,18.,A);vec2 g=vec2(n,n/asp);q=(floor(q*g)+.5)/g;}
     if(is(3.)){float b=floor(q.y*22.),r=rnd(vec2(b,floor(time*7.)));if(r>.72)q.x+=(r-.86)*.7*A;}
@@ -42,10 +46,20 @@ window.Engine = (() => {
     if(is(6.)){if(A<.34)q.x=fp.x-abs(q.x-fp.x);else if(A<.67)q=vec2(fp.x-abs(q.x-fp.x),fp.y-abs(q.y-fp.y));else{vec2 d=(q-fp)*vec2(asp,1.);float r=length(d),s=1.0472,a=mod(atan(d.y,d.x)+time*.12,s);a=abs(a-s*.5);q=fp+vec2(cos(a),sin(a))*r/vec2(asp,1.);}}
     if(is(11.)){q.x+=sin(q.y*26.+time*2.)*.022*A;q.y+=cos(q.x*20.+time*1.6)*.022*A;}
     vec3 c=S(q);float z=dep.w>.5?D(q):0.;
-    if(dep.w>.5&&dep.x>0.){float k=coc(z);vec3 s=c;float w=1.;
-      for(int i=1;i<40;i++){float f=float(i),a=f*2.39996,r=sqrt(f/40.)*dep.x*17.;vec2 o=q+vec2(cos(a),sin(a))*r*px;float zs=D(o),g=zs>z+.04?smoothstep(r-1.5,r+1.5,coc(zs)):smoothstep(r-1.5,r+1.5,k);s+=S(o)*g;w+=g;}
+    if(dep.w>.5&&dep.x>0.){float k=coc(z),R=dep.x*30.,tw=rnd(floor(v*900.))*.5;vec3 s=c*(1.+3.*pow(lum(q),5.));float w=1.+3.*pow(lum(q),5.);
+      for(int i=1;i<84;i++){float f=float(i),a=f*2.39996+tw,r=sqrt(f/84.)*R;vec2 o=q+vec2(cos(a),sin(a))*r*px;float zs=D(o),g=zs>z+.04?smoothstep(r-1.5,r+1.5,coc(zs)):smoothstep(r-1.5,r+1.5,k);vec3 t0=S(o);g*=1.+3.*pow(dot(t0,L),5.);s+=t0*g;w+=g;}
       c=s/w;}
-    if(dep.w>.5)c*=pow(2.,dl*1.8*smoothstep(.04,.3,dep.y-z));
+    if(dep.w>.5)c*=pow(2.,dl*2.4*smoothstep(.04,.24,dep.y-z));
+    if(dep.w>.5&&lit>.5){
+      // m: how much this spot belongs to the subject. n: which way its surface faces, from the slope of the depth map.
+      float m=who(q),e2=9.;vec2 sl=vec2(D(q+vec2(px.x*e2,0.))-D(q-vec2(px.x*e2,0.)),D(q+vec2(0.,px.y*e2))-D(q-vec2(0.,px.y*e2)));vec3 n=normalize(vec3(-sl*7.,1.));
+      vec2 fd=(q-face.xy)*vec2(asp,1.)/max(face.z,.02);float on=exp(-dot(fd,fd)*.16),g=dot(c,L),K=litA;
+      if(lit<1.5){vec3 k=c*pow(2.,.75*on);k=mix(k,1.-pow(1.-clamp(k,0.,1.),vec3(1.35)),.8*on);k+=.05*on*clamp(dot(n,normalize(vec3(-.4,-.6,.7))),0.,1.);c=mix(c,k,K*m);c*=1.-.14*K*(1.-m);}
+      else if(lit<2.5){float key=clamp(dot(n,normalize(vec3(-.75,-.3,.55))),0.,1.),side=smoothstep(.2,2.6,fd.x+1.1);vec3 k=c*mix(1.32,.3,clamp(side*.72+(1.-key)*.75,0.,1.));k=(k-.5)*1.14+.5;c=mix(c,k,K*m);c*=1.-.35*K*(1.-m);}
+      else{bool hk=lit>4.5;float pool=exp(-dot(fd,fd)*.05);vec3 k=hk?c*pow(2.,.5*on+.12):c*mix(.5,1.5,pool);
+        if(lit>3.5){float h=dot(clamp(k,0.,1.),L);h=hk?1.-pow(1.-h,1.3):(h-.5)*1.25+.5;k=vec3(h);}
+        vec3 bg=hk?vec3(.97):vec3(.012);vec3 out0=mix(bg,k,m);c=mix(c,out0,K);}
+      c=max(c,0.);}
     if(is(3.)){float o=.018*A;c=vec3(S(q+vec2(o,0.)).r,c.g,S(q-vec2(o,0.)).b);}
     if(is(4.)){float o=.007*A;c=vec3(S(q+vec2(o,0.)).r,c.g,S(q-vec2(o*1.4,0.)).b);}
     if(is(9.)){float d=smoothstep(.06,.42,abs(q.y-fp.y))*A*13.;vec3 s=c;float w=1.;for(int i=0;i<22;i++){float f=float(i),a=f*2.39996,r=sqrt(f/22.)*d;s+=S(q+vec2(cos(a),sin(a))*r*px);w+=1.;}c=s/w;c=mix(vec3(dot(c,L)),c,1.+.4*A);}
@@ -84,10 +98,19 @@ window.Engine = (() => {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
     gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
-    for (const u of ['img', 'box', 'ctr', 'fp', 'ang', 'flip', 'fx', 'amt', 'time', 'p', 't', 'dt', 'dep', 'dl', 'clipw', 'warp', 'wq', 'wd', 'ch']) U[u] = gl.getUniformLocation(pr, u);
+    for (const u of ['img', 'box', 'ctr', 'fp', 'ang', 'flip', 'fx', 'amt', 'time', 'p', 't', 'dt', 'dep', 'dl', 'clipw', 'warp', 'wq', 'wd', 'ch', 'lit', 'litA', 'face']) U[u] = gl.getUniformLocation(pr, u);
     gl.uniform1i(U.t, 0); gl.uniform1i(U.dt, 1);
   }
   const cache = new Map();
+  const upload = (c) => {
+    const tex = gl && gl.createTexture();
+    if (gl) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    }
+    return { tex, still: c };
+  };
   const picture = (src, max) => new Promise((ok, no) => {
     const im = new Image();
     im.onload = () => {
@@ -95,19 +118,32 @@ window.Engine = (() => {
       const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
       c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      const tex = gl && gl.createTexture();
-      if (gl) {
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-        for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
-      }
-      ok({ tex, still: c });
+      ok(upload(c));
     };
     im.onerror = no; im.src = src;
   });
+  // A depth map is small and soft. This makes its edges follow the edges in the photo (a guided filter), so hair and
+  // ears are not cut off by a blur or a dark background.
+  const refine = (still, small) => {
+    const k = Math.min(1, 720 / Math.max(still.width, still.height)), W = Math.round(still.width * k), H = Math.round(still.height * k), N = W * H, R = Math.max(4, Math.round(W / 60));
+    const read = (from) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(from, 0, 0, W, H); return [c, x, x.getImageData(0, 0, W, H)]; };
+    const [, , a] = read(still), [c, x, d] = read(small), g = new Float32Array(N), p = new Float32Array(N);
+    for (let i = 0; i < N; i++) { g[i] = (0.2126 * a.data[i * 4] + 0.7152 * a.data[i * 4 + 1] + 0.0722 * a.data[i * 4 + 2]) / 255; p[i] = d.data[i * 4] / 255; }
+    const box = (src) => {
+      const t = new Float32Array(N), o = new Float32Array(N);
+      for (let r = 0; r < H; r++) { let s = 0, n = 0; const b = r * W; for (let q = 0; q < Math.min(R, W); q++) { s += src[b + q]; n++; } for (let q = 0; q < W; q++) { if (q + R < W) { s += src[b + q + R]; n++; } if (q - R - 1 >= 0) { s -= src[b + q - R - 1]; n--; } t[b + q] = s / n; } }
+      for (let q = 0; q < W; q++) { let s = 0, n = 0; for (let r = 0; r < Math.min(R, H); r++) { s += t[r * W + q]; n++; } for (let r = 0; r < H; r++) { if (r + R < H) { s += t[(r + R) * W + q]; n++; } if (r - R - 1 >= 0) { s -= t[(r - R - 1) * W + q]; n--; } o[r * W + q] = s / n; } }
+      return o;
+    };
+    const mul = (u, v) => u.map((n, i) => n * v[i]), mg = box(g), mp = box(p), gg = box(mul(g, g)), gp = box(mul(g, p)), A = new Float32Array(N), B = new Float32Array(N);
+    for (let i = 0; i < N; i++) { A[i] = (gp[i] - mg[i] * mp[i]) / (gg[i] - mg[i] * mg[i] + 0.0012); B[i] = mp[i] - A[i] * mg[i]; }
+    const mA = box(A), mB = box(B);
+    for (let i = 0; i < N; i++) { const v = 255 * Math.min(1, Math.max(0, mA[i] * g[i] + mB[i])); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; }
+    x.putImageData(d, 0, 0); return c;
+  };
   // depth: the address of its depth map, light is near. Without one the depth settings do nothing.
   const load = (src, depth) => {
-    if (!cache.has(src)) cache.set(src, Promise.all([picture(src, 1800), depth ? picture(depth, 600) : null]).then(([a, b]) => ({ ...a, w: a.still.width, h: a.still.height, src, depth: b })));
+    if (!cache.has(src)) cache.set(src, Promise.all([picture(src, 1800), depth ? picture(depth, 600) : null]).then(([a, b]) => ({ ...a, w: a.still.width, h: a.still.height, src, depth: b && upload(refine(a.still, b.still)) })));
     return cache.get(src);
   };
   // How near a spot is, 0 to 1. x and y as parts of the photo.
@@ -127,8 +163,8 @@ window.Engine = (() => {
   const toView = (pic, s, x, y) => { const f = frame(pic, s), a = (x - f.cx) * pic.w, b = (y - f.cy) * pic.h, c = Math.cos(f.ang), n = Math.sin(f.ang); return [(c * a + n * b) * s.flip / f.w + 0.5, (c * b - n * a) / f.h + 0.5]; };
   const toPhoto = (pic, s, x, y) => { const f = frame(pic, s), a = (x - 0.5) * f.w * s.flip, b = (y - 0.5) * f.h, c = Math.cos(f.ang), n = Math.sin(f.ang); return [f.cx + (c * a - n * b) / pic.w, f.cy + (n * a + c * b) / pic.h]; };
   const total = (s) => {
-    const look = LOOKS[s.look][1];
-    return KEYS.map((k) => Math.max(-1, Math.min(1.4, (s[k] + (look[k] || 0) * s.lookAmt / 100) / 100)));
+    const look = LOOKS[s.look][1], tone = window.Lens?.tone(s.lens) || {};
+    return KEYS.map((k) => Math.max(-1, Math.min(1.4, (s[k] + (look[k] || 0) * s.lookAmt / 100 + (tone[k] || 0)) / 100)));
   };
   // view: only how it is shown, never part of the edit: { map, clip, ch: [red, green, blue] }
   const draw = (canvas, pic, s, width, time = 0, pan = 0, view = {}) => {
@@ -149,6 +185,8 @@ window.Engine = (() => {
     gl.uniform1f(U.clipw, view.clip ? 1 : 0); gl.uniform3fv(U.ch, view.ch || [1, 1, 1]);
     const face = toView(pic, s, s.lx, s.ly);
     gl.uniform1f(U.warp, window.Lens?.warp(s.lens) || 0); gl.uniform2f(U.wq, face[0], face[1]); gl.uniform1f(U.wd, s.ld * pic.w / f.h);
+    const at = toView(pic, s, s.px, s.py);
+    gl.uniform1f(U.lit, pic.depth ? Object.keys(LIGHTS).indexOf(s.light) : 0); gl.uniform1f(U.litA, s.lightAmt / 100); gl.uniform3f(U.face, at[0], at[1], s.pd * pic.w / f.h);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     out.drawImage(gl.canvas, 0, 0, w, h, 0, 0, w, h);
   };
@@ -194,5 +232,5 @@ window.Engine = (() => {
     for (let i = 0; i < d.length; i += 4) { const s = 8 + Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); r += d[i] * s; g += d[i + 1] * s; b += d[i + 2] * s; w += s; }
     return `rgb(${Math.round(r / w)},${Math.round(g / w)},${Math.round(b / w)})`;
   };
-  return { KEYS, FX, LOOKS, blank, load, draw, frame, toView, toPhoto, near, auto, level, average, ok: !!gl };
+  return { KEYS, FX, LOOKS, LIGHTS, blank, load, draw, frame, toView, toPhoto, near, auto, level, average, ok: !!gl };
 })();
