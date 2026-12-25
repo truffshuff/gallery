@@ -118,6 +118,19 @@ class PicturesTest {
   @Test fun saveCopyRightToLeft() = picture("save-copy-rtl", language = "ar", tools = copying, ports = newest()) { it.sampled() }
   @Test fun saveCopyLargestFont() = picture("save-copy-font-200", fontScale = 2f, language = "de", tools = copying, ports = newest()) { it.sampled() }
 
+  @OptIn(ExperimentalRoborazziApi::class)
+  @Config(qualifiers = "w412dp-h915dp-xhdpi")
+  @Test fun menuShot() {
+    val stage = EditorStage(scope, newest(edits = listOf(EditAction.Rotate(90))))
+    stage.open(PHOTO, copying)
+    compose.setContent { Window { EditorOverlay(stage, {}) } }
+    stage.sampled()
+    compose.waitForIdle()
+    tap("save-more")
+    compose.waitForIdle()
+    com.github.takahirom.roborazzi.captureScreenRoboImage("src/test/pictures/menu-shot.png")
+  }
+
   @Test fun stockImmich() = picture("crop-stock", tools = EditTools(transforms = true))
   @Test fun trim() = picture("trim", tools = EditTools(trim = true), ports = FakePorts(FakeCalls(trim = Trim(500, 2_250, 4_000))))
   @Test fun trimRightToLeft() = picture("trim-rtl", language = "ar", tools = EditTools(trim = true), ports = FakePorts(FakeCalls(trim = Trim(500, 2_250, 4_000))))
