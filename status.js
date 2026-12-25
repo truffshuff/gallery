@@ -39,7 +39,7 @@ window.STATUS = {
       { pr: 1553, t: 'Create on iPhone and Android', s: 'The same page in both apps. A finished collage waits on the phone until the server has it' },
       { pr: 1559, t: 'More ways to change a collage, on the web', s: 'Asked for on Discord: a title anywhere, five more layouts, and lines you can pull' },
       { pr: 1563, t: 'Looks, stickers and drawing on a collage', s: 'With the same code as the pencil in the editor' },
-      { state: 'Not started', t: 'Films with music', s: 'Next for Create, as its own pull request' },
+      { state: 'In progress', t: 'Films with music', s: 'The server makes the video, with Gallery’s loops or a song file of your own. Photos first, clips later' },
     ],
     choices: [
       { q: 'What can you start from?', is: 'A sentence, one of today’s memories, or photos you selected', v: 'photos', by: 'chosen', pr: 1535, why: 'Gallery already knows trips, people and themes, so the first tap can show a finished result.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
@@ -80,8 +80,8 @@ window.STATUS = {
   creations: {
     work: [
       { pr: 1540, t: 'Creations, on the web', s: 'Six ready-made rules, your own rules, suggestions in the memories row, and Save' },
-      { state: 'In progress', t: 'Creations on iPhone and Android', s: 'The same rules and suggestions in both apps' },
-      { state: 'Not started', t: 'Animated bursts', s: 'A burst of similar photos as a short loop. Next, as its own pull request' },
+      { pr: 1566, t: 'Creations on iPhone and Android', s: 'The same rules, suggestions and rule editor in both apps' },
+      { state: 'Being tested', t: 'Flipbooks: animated bursts', s: 'A burst of 5 to 10 photos that plays there and back, saved as a GIF. Web, iPhone and Android' },
     ],
     choices: [
       { q: 'Who decides what is made?', is: 'Six ready-made rules, and rules you write yourself', v: 'rules', by: 'chosen', pr: 1540, why: 'The ready-made ones work from the first day. Your own are one sentence, with a preview of what they find.', or: [['Only the fixed rules', 'feed', 'Nothing to explain, but nothing to make your own either.']] },
