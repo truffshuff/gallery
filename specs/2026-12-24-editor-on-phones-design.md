@@ -47,5 +47,4 @@ Drawing a box and guide lines need nothing from the server and are always there.
 
 ## Left for later
 
-- The histogram, the color switches and the History list.
 - Holding the photo to compare it with the original.
