@@ -10,6 +10,7 @@ window.STATUS = {
       { pr: 1556, t: 'Looks, Auto and the crop tools on iPhone and Android', s: 'The same looks, sliders and guide lines in both apps' },
       { pr: 1557, t: 'Portrait on iPhone and Android', s: 'The same blur and lights in both apps' },
       { pr: 1560, t: 'Save a copy, on the web', s: 'Asked for on Discord: an edit that leaves the photo alone and makes a new one, stacked with it' },
+      { pr: 1577, t: 'Save a copy on iPhone and Android', s: 'The same, in a menu beside Save' },
       { pr: 1562, t: 'Markup, on the web', s: 'Asked for on Discord: pens, arrows, shapes, text, a magnifier and your signature' },
       { pr: 1563, t: 'Emoji stickers, on the web', s: 'Every emoji, in the Markup tab and on collages' },
       { pr: 1565, t: 'Edit photos that are only on the phone', s: 'Asked for on Discord. Also works while the server is away. The result is a new photo on the phone' },
