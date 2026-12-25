@@ -39,6 +39,7 @@ window.STATUS = {
       { pr: 1535, t: 'Create on the web: collages', s: 'Six layouts, four shapes, saved as a new photo' },
       { pr: 1553, t: 'Create on iPhone and Android', s: 'The same page in both apps. A finished collage waits on the phone until the server has it' },
       { pr: 1559, t: 'More ways to change a collage, on the web', s: 'Asked for on Discord: a title anywhere, five more layouts, and lines you can pull' },
+      { pr: 1580, t: 'More ways to change a collage, on iPhone and Android', s: 'The same title, layouts and lines in both apps' },
       { pr: 1563, t: 'Looks, stickers and drawing on a collage', s: 'With the same code as the pencil in the editor' },
       { pr: 1570, t: 'Films with music on the web', s: 'Your server makes the video, with Gallery’s loops or a song file of your own' },
       { pr: 1574, t: 'Films on iPhone and Android', s: 'The same films, with a preview on the phone' },
