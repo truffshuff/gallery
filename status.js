@@ -11,7 +11,8 @@ window.STATUS = {
       { pr: 1557, t: 'Portrait on iPhone and Android', s: 'The same blur and lights in both apps' },
       { pr: 1560, t: 'Save a copy, on the web', s: 'Asked for on Discord: an edit that leaves the photo alone and makes a new one, stacked with it' },
       { pr: 1562, t: 'Markup, on the web', s: 'Asked for on Discord: pens, arrows, shapes, text, a magnifier and your signature' },
-      { state: 'Not started', t: 'Lenses and stickers, presets', s: 'One pull request each' },
+      { pr: 1563, t: 'Emoji stickers, on the web', s: 'Every emoji, in the Markup tab and on collages' },
+      { state: 'Not started', t: 'Lenses, your own stickers, presets', s: 'One pull request each' },
       { state: 'Not started', t: 'Presets on many photos', s: 'After presets' },
     ],
     choices: [
@@ -36,7 +37,7 @@ window.STATUS = {
       { pr: 1535, t: 'Create on the web: collages', s: 'Six layouts, four shapes, saved as a new photo' },
       { pr: 1553, t: 'Create on iPhone and Android', s: 'The same page in both apps. A finished collage waits on the phone until the server has it' },
       { pr: 1559, t: 'More ways to change a collage, on the web', s: 'Asked for on Discord: a title anywhere, five more layouts, and lines you can pull' },
-      { state: 'Being tested', t: 'Looks, stickers and drawing on a collage', s: 'With the same code as the pencil in the editor' },
+      { pr: 1563, t: 'Looks, stickers and drawing on a collage', s: 'With the same code as the pencil in the editor' },
       { state: 'Not started', t: 'Films with music', s: 'Next for Create' },
     ],
     choices: [
@@ -45,7 +46,7 @@ window.STATUS = {
       { q: 'Which layouts?', is: 'Three grids that fit your photos, prints, a photo booth and portholes', by: 'chosen', pr: 1535, why: 'It starts with the grid that cuts the least off your photos.', or: [['The eight templates', 'templates', 'From the Google Photos recordings. More can be added one at a time.']] },
       { q: 'And layouts of your own?', is: 'Eleven to start from, and lines you can pull', v: 'kind', by: 'chosen', pr: 1559, why: 'Slanted, steps, a centerpiece, big and strip, and bubbles, next to the six there were. In a grid, pull the line between two photos to make one larger.', or: [['Draw your own grid', '', 'Total freedom, and a lot of work for one collage.'], ['Place photos freely', '', 'Like a scrapbook. It could be a tenth layout.']] },
       { q: 'Where does the text go?', is: 'Below, above, or wherever you drag it', v: 'kind', by: 'chosen', pr: 1559, why: 'With its size, four fonts and any color. The label behind it, shown here, comes with drawing.', or: [['Several texts', '', 'Draw already adds as many as you like.']] },
-      { q: 'What else can you change?', is: 'One look for all photos, any background color, stickers and drawing', v: 'kind', by: 'decided', why: 'The same looks, stickers and pens as in the editor, so there is nothing new to learn.', or: [['A look for each photo', '', 'Edit the photo first. The collage uses the edited one.']] },
+      { q: 'What else can you change?', is: 'A look for all photos or just one, any background color, stickers and drawing', v: 'kind', by: 'chosen', pr: 1563, why: 'The same looks, stickers and pens as in the editor, so there is nothing new to learn.', or: [['One look for the whole collage', '', 'Simpler, but one dark photo could not be helped.']] },
       { q: 'How many photos?', is: 'Two to six', by: 'chosen', pr: 1535, why: 'More are too small on a phone.', or: [['Up to twenty', '', 'Good for a poster, but it needs layouts of its own.']] },
       { q: 'How is a collage kept?', is: 'As a new photo', by: 'chosen', pr: 1535, why: 'Every app can show it, and your own photos stay as they are.', or: [['One you can open and change again', '', 'Nicer, but the server has to store the arrangement.']] },
       { q: 'Where does Create live on the web?', is: 'In the sidebar, and in the menu for selected photos', by: 'chosen', pr: 1535, why: 'Easy to find from either side.', or: [['Inside Utilities', '', 'Keeps the sidebar short, but fewer people would find it.']] },
