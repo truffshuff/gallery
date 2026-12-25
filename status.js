@@ -12,6 +12,7 @@ window.STATUS = {
       { pr: 1560, t: 'Save a copy, on the web', s: 'Asked for on Discord: an edit that leaves the photo alone and makes a new one, stacked with it' },
       { pr: 1577, t: 'Save a copy on iPhone and Android', s: 'The same, in a menu beside Save' },
       { pr: 1562, t: 'Markup, on the web', s: 'Asked for on Discord: pens, arrows, shapes, text, a magnifier and your signature' },
+      { pr: 1587, t: 'Markup on iPhone and Android', s: 'The same tools, also on photos that are only on the phone' },
       { pr: 1563, t: 'Emoji stickers, on the web', s: 'Every emoji, in the Markup tab and on collages' },
       { pr: 1565, t: 'Edit photos that are only on the phone', s: 'Asked for on Discord. Also works while the server is away. The result is a new photo on the phone' },
       { state: 'Not started', t: 'Lenses, your own stickers, presets', s: 'One pull request each' },
