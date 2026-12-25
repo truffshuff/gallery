@@ -39,11 +39,11 @@ window.STATUS = {
       { pr: 1553, t: 'Create on iPhone and Android', s: 'The same page in both apps. A finished collage waits on the phone until the server has it' },
       { pr: 1559, t: 'More ways to change a collage, on the web', s: 'Asked for on Discord: a title anywhere, five more layouts, and lines you can pull' },
       { pr: 1563, t: 'Looks, stickers and drawing on a collage', s: 'With the same code as the pencil in the editor' },
-      { state: 'In progress', t: 'Films with music', s: 'The server makes the video, with Gallery’s loops or a song file of your own. Photos first, clips later' },
+      { state: 'Being tested', t: 'Films with music', s: 'The server makes the video, with Gallery’s loops or a song file of your own. The web and photos first, then the apps and clips' },
     ],
     choices: [
       { q: 'What can you start from?', is: 'A sentence, one of today’s memories, or photos you selected', v: 'photos', by: 'chosen', pr: 1535, why: 'Gallery already knows trips, people and themes, so the first tap can show a finished result.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
-      { q: 'What can you make first?', is: 'Collages', by: 'chosen', pr: 1535, why: 'Useful alone, and the smallest part to get right.', or: [['Films with music', '', 'Next. They need the server to make the video.'], ['Flipbooks', '', 'Small once films work.']] },
+      { q: 'What can you make first?', is: 'Collages', by: 'chosen', pr: 1535, why: 'Useful alone, and the smallest part to get right.', or: [['Films with music', '', 'Next. They need the server to make the video.'], ['Flipbooks', '', 'Built as a kind of creation, in #1568.']] },
       { q: 'Which layouts?', is: 'Three grids that fit your photos, prints, a photo booth and portholes', by: 'chosen', pr: 1535, why: 'It starts with the grid that cuts the least off your photos.', or: [['The eight templates', 'templates', 'From the Google Photos recordings. More can be added one at a time.']] },
       { q: 'And layouts of your own?', is: 'Eleven to start from, and lines you can pull', v: 'kind', by: 'chosen', pr: 1559, why: 'Slanted, steps, a centerpiece, big and strip, and bubbles, next to the six there were. In a grid, pull the line between two photos to make one larger.', or: [['Draw your own grid', '', 'Total freedom, and a lot of work for one collage.'], ['Place photos freely', '', 'Like a scrapbook. It could be a tenth layout.']] },
       { q: 'Where does the text go?', is: 'Below, above, or wherever you drag it', v: 'kind', by: 'chosen', pr: 1559, why: 'With its size, four fonts and any color. The label behind it, shown here, comes with drawing.', or: [['Several texts', '', 'Draw already adds as many as you like.']] },
@@ -81,7 +81,7 @@ window.STATUS = {
     work: [
       { pr: 1540, t: 'Creations, on the web', s: 'Six ready-made rules, your own rules, suggestions in the memories row, and Save' },
       { pr: 1566, t: 'Creations on iPhone and Android', s: 'The same rules, suggestions and rule editor in both apps' },
-      { state: 'Being tested', t: 'Flipbooks: animated bursts', s: 'A burst of 5 to 10 photos that plays there and back, saved as a GIF. Web, iPhone and Android' },
+      { pr: 1568, t: 'Flipbooks: animated bursts', s: 'A burst of 5 to 10 photos that plays there and back, saved as a GIF. Web, iPhone and Android' },
     ],
     choices: [
       { q: 'Who decides what is made?', is: 'Six ready-made rules, and rules you write yourself', v: 'rules', by: 'chosen', pr: 1540, why: 'The ready-made ones work from the first day. Your own are one sentence, with a preview of what they find.', or: [['Only the fixed rules', 'feed', 'Nothing to explain, but nothing to make your own either.']] },
