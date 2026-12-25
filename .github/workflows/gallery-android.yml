@@ -36,7 +36,7 @@ jobs:
   tests:
     name: Unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: read
     defaults:
@@ -84,7 +84,17 @@ jobs:
       # Includes :testing:fixtures: it replays gallery-android/fixtures and the recorded search and cleanup contracts, and
       # fails when a fixture file holds a case, function or suite no runner consumes.
       - name: Unit tests and fixtures
-        run: ./gradlew test --continue --no-daemon
+        run: |
+          # Throwaway test branch only: Maven Central refuses shared runners with 429, so ask again after a while.
+          for i in $(seq 1 12); do
+            code=0
+            ./gradlew test --continue --no-daemon 2>&1 | tee run.log || code=$?
+            [ "$code" = 0 ] && exit 0
+            grep -qE "status code (429|403|5[0-9][0-9])" run.log || exit "$code"
+            echo "refused download, try $i"; sleep 90
+          done
+          exit 1
+        shell: bash
 
       - name: Publish the reports of a failed run
         if: failure()
