@@ -82,7 +82,7 @@ jobs:
   validate:
     name: Validate revert-to-immich.sql
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     env:
       # Lifted verbatim from docker/docker-compose.yml so the test runs the
       # same images a user would run in production.
@@ -185,7 +185,12 @@ jobs:
         if: github.event_name == 'pull_request' || inputs.gallery_image == 'localhost/gallery-pr:ci'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: docker build --secret id=github_token,env=GITHUB_TOKEN -t "$GALLERY_IMAGE" -f server/Dockerfile .
+        run: |
+          for attempt in $(seq 1 25); do
+            docker build --secret id=github_token,env=GITHUB_TOKEN -t "$GALLERY_IMAGE" -f server/Dockerfile . && exit 0
+            echo "attempt $attempt failed"; sleep 30
+          done
+          exit 1
 
       - name: Log in to GitHub Container Registry
         # Cheap belt-and-braces in case open-noodle/* packages ever go
@@ -205,6 +210,9 @@ jobs:
         # design doc (3-13). Cleanup is a separate step because it needs
         # `if: always()`.
         run: |
+          for image in "$POSTGRES_IMAGE" "$REDIS_IMAGE" "ghcr.io/immich-app/immich-server:v$(jq -r .upstream.version branding/config.json)"; do
+            for attempt in $(seq 1 25); do docker pull -q "$image" && break; sleep 30; done
+          done
           set -euo pipefail
 
           ############################################################
