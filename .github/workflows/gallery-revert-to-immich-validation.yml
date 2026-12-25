@@ -182,7 +182,7 @@ jobs:
       # is built whole: the server links a native addon against the base image's libvips, so it can be neither built
       # on the runner nor overlaid on another image.
       - name: Build the PR's server
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || inputs.gallery_image == 'localhost/gallery-pr:ci'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: docker build --secret id=github_token,env=GITHUB_TOKEN -t "$GALLERY_IMAGE" -f server/Dockerfile .
