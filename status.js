@@ -53,7 +53,7 @@ window.STATUS = {
       { q: 'How is a collage kept?', is: 'As a new photo', by: 'chosen', pr: 1535, why: 'Every app can show it, and your own photos stay as they are.', or: [['One you can open and change again', '', 'Nicer, but the server has to store the arrangement.']] },
       { q: 'Where does Create live on the web?', is: 'In the sidebar, and in the menu for selected photos', by: 'chosen', pr: 1535, why: 'Easy to find from either side.', or: [['Inside Utilities', '', 'Keeps the sidebar short, but fewer people would find it.']] },
       { q: 'And on a phone?', is: 'A button in Library and in the selection bar', by: 'chosen', pr: 1553, why: 'The bottom bar has five places at most, and they are taken.', or: [['Its own tab', '', 'Easier to find, but something else has to leave the bar.'], ['A plus button on Photos', '', 'Always there, also when you only want to look.']] },
-      { q: 'Which music can a saved film have?', is: 'Gallery’s own loops, or a song file you own', by: 'decided', why: 'The music becomes part of the file, and streaming services do not allow that.', or: [['No music in the file', '', 'Add it in the app you share to.']] },
+      { q: 'Which music can a saved film have?', is: 'Gallery’s own loops, or a song file you own', by: 'chosen', pr: 1570, why: 'The music becomes part of the file, and streaming services do not allow that.', or: [['No music in the file', '', 'Add it in the app you share to.']] },
     ],
   },
   memories: {
