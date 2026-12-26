@@ -51,6 +51,7 @@ window.STATUS = {
       { pr: 1574, t: 'Films on iPhone and Android', s: 'The same films, with a preview on the phone' },
       { pr: 1596, t: 'Videos in films, on the web', s: 'Choose the part that is shown, and whether it is heard over quieter music' },
       { pr: 1597, t: 'Videos in films, on iPhone and Android', s: 'The same, played in the preview' },
+      { pr: 1598, t: 'Films suggested by a rule', s: 'A film of a trip, opened in the film maker. Web, iPhone and Android' },
     ],
     choices: [
       { q: 'What can you start from?', is: 'A sentence, one of today’s memories, or photos you selected', v: 'photos', by: 'chosen', pr: 1535, why: 'Gallery already knows trips, people and themes, so the first tap can show a finished result.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
@@ -93,6 +94,7 @@ window.STATUS = {
       { pr: 1540, t: 'Creations, on the web', s: 'Six ready-made rules, your own rules, suggestions in the memories row, and Save' },
       { pr: 1566, t: 'Creations on iPhone and Android', s: 'The same rules, suggestions and rule editor in both apps' },
       { pr: 1568, t: 'Flipbooks: animated bursts', s: 'A burst of 5 to 10 photos that plays there and back, saved as a GIF. Web, iPhone and Android' },
+      { pr: 1598, t: 'Films suggested by a rule', s: 'A film of a trip, opened in the film maker. Web, iPhone and Android' },
     ],
     choices: [
       { q: 'Who decides what is made?', is: 'Six ready-made rules, and rules you write yourself', v: 'rules', by: 'chosen', pr: 1540, why: 'The ready-made ones work from the first day. Your own are one sentence, with a preview of what they find.', or: [['Only the fixed rules', 'feed', 'Nothing to explain, but nothing to make your own either.']] },
