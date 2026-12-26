@@ -49,8 +49,8 @@ window.STATUS = {
       { pr: 1591, t: 'Looks, stickers and drawing on a collage, on iPhone and Android', s: 'With the same tools as the photo editor in both apps' },
       { pr: 1570, t: 'Films with music on the web', s: 'Your server makes the video, with Gallery’s loops or a song file of your own' },
       { pr: 1574, t: 'Films on iPhone and Android', s: 'The same films, with a preview on the phone' },
-      { state: 'Being tested', t: 'Videos in films, on the web', s: 'Choose the part that is shown, and whether it is heard over quieter music' },
-      { state: 'In progress', t: 'Videos in films, on iPhone and Android', s: 'The same, played in the preview' },
+      { pr: 1596, t: 'Videos in films, on the web', s: 'Choose the part that is shown, and whether it is heard over quieter music' },
+      { pr: 1597, t: 'Videos in films, on iPhone and Android', s: 'The same, played in the preview' },
     ],
     choices: [
       { q: 'What can you start from?', is: 'A sentence, one of today’s memories, or photos you selected', v: 'photos', by: 'chosen', pr: 1535, why: 'Gallery already knows trips, people and themes, so the first tap can show a finished result.', or: [['A format', 'kind', 'What Google Photos does. Clear, but you still have to find the photos.'], ['A look', 'templates', 'Finished collages with your photos in them. It could be a row above the moments.']] },
