@@ -2102,6 +2102,8 @@
   "signing_out": "Wylogowywanie...",
   "slideshow_play_videos": "Odtwarzaj filmy do końca",
   "slideshow_play_videos_description": "Gdy wyłączone, filmy są pomijane w pokazie slajdów",
+  "slow_motion_body": "Filmy w zwolnionym tempie z iPhone'a zwalniają teraz w środku, gdy odtwarzasz je z serwera, tak jak w aplikacji Zdjęcia firmy Apple.",
+  "slow_motion_title": "Filmy w zwolnionym tempie zwalniają",
   "sort_by_label": "Sortuj: {label}",
   "sort_date_created": "Data utworzenia",
   "sort_members": "Członkowie",

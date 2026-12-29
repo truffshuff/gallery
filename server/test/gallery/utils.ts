@@ -15,6 +15,7 @@ import { MemoryRuleAssetRepository } from 'src/gallery/repositories/memory-rule-
 import { PersonCoverRepository } from 'src/gallery/repositories/person-cover.repository.js';
 import { PetFaceRepository } from 'src/gallery/repositories/pet-face.repository.js';
 import { QueueMaintenanceRepository } from 'src/gallery/repositories/queue-maintenance.repository.js';
+import { SlowMotionRepository } from 'src/gallery/repositories/slow-motion.repository.js';
 import { SmartFacetRepository } from 'src/gallery/repositories/smart-facet.repository.js';
 import { SpaceAlbumRepository } from 'src/gallery/repositories/space-album.repository.js';
 import { SpatialSceneRepository } from 'src/gallery/repositories/spatial-scene.repository.js';
@@ -70,6 +71,7 @@ export type GalleryServiceOverrides = {
   cleanup: CleanupRepository;
   spatialScene: SpatialSceneRepository;
   dataSaverVideo: DataSaverVideoRepository;
+  slowMotion: SlowMotionRepository;
   videoFace: VideoFaceRepository;
   personCover: PersonCoverRepository;
 };
@@ -106,6 +108,7 @@ export const getGalleryMocks = (loggerMock: { setContext: () => void }) => {
     cleanup: automock(CleanupRepository, { args: [, loggerMock], strict: false }),
     spatialScene: automock(SpatialSceneRepository, { strict: false }),
     dataSaverVideo: automock(DataSaverVideoRepository, { strict: false }),
+    slowMotion: automock(SlowMotionRepository, { strict: false }),
     videoFace: automock(VideoFaceRepository, { strict: false }),
     personCover: automock(PersonCoverRepository, { strict: false }),
   };
@@ -170,6 +173,7 @@ export const newGalleryRepositories = (
     overrides.cleanup || (mocks.cleanup as As<CleanupRepository>),
     overrides.spatialScene || (mocks.spatialScene as As<SpatialSceneRepository>),
     overrides.dataSaverVideo || (mocks.dataSaverVideo as As<DataSaverVideoRepository>),
+    overrides.slowMotion || (mocks.slowMotion as As<SlowMotionRepository>),
     overrides.videoFace || (mocks.videoFace as As<VideoFaceRepository>),
     overrides.personCover || (mocks.personCover as As<PersonCoverRepository>),
   );

@@ -9,7 +9,7 @@ public typealias MediaGet = @Sendable (_ path: [String], _ query: [(String, [Str
 /// The calls of Spatial Scene and video moments, as Flutter's `spatial_scene.providers.dart` and
 /// `video_moments.repository.dart` make them. Answers are decoded by hand: every field is Gallery's own and absent elsewhere.
 public struct SceneCalls: SpatialSceneServer, VideoMomentsServer {
-  private let caller: ApiCaller
+  let caller: ApiCaller
   private let media: MediaGet
 
   public init(_ caller: ApiCaller, media: @escaping MediaGet) {

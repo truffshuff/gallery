@@ -138,6 +138,7 @@ import UITimeline
     let viewerSettings: @Sendable () -> ViewerSettings = { settings.value.viewer }
     let offline: @Sendable () -> Bool = { link.value?.isAvailable != true }
     let library = DatabaseViewerLibrary(db)
+    let scenes = SceneCalls(caller, media: ServerSceneMedia(connection, session).get)
     // Search results this device has no row of open from what the answer said, and are completed by their id.
     core.library.serverRows.clear()
     viewer = ViewerServices(
@@ -150,7 +151,8 @@ import UITimeline
       videos: VideoLoader(
         device: ViewerDeviceVideos(), streams: ServerVideos(connection, session), settings: viewerSettings,
         // Not known to this app yet: no server is asked for a route it may lack.
-        offered: { false }, cost: { network.isConnected && network.use.costsNothing ? .unmetered : .metered }, offline: offline
+        offered: { false }, cost: { network.isConnected && network.use.costsNothing ? .unmetered : .metered }, offline: offline,
+        slowMotion: { try? await scenes.slowMotion(of: $0) }
       ),
       strings: strings, words: DateText(locale: strings.locale.locale)
     )

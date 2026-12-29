@@ -2100,6 +2100,8 @@
   "signing_out": "Déconnexion...",
   "slideshow_play_videos": "Lire les vidéos jusqu'à la fin",
   "slideshow_play_videos_description": "Désactivé, les vidéos sont exclues du diaporama",
+  "slow_motion_body": "Les vidéos au ralenti d'un iPhone ralentissent maintenant au milieu quand vous les lisez depuis le serveur, comme dans l'app Photos d'Apple.",
+  "slow_motion_title": "Les ralentis sont lus au ralenti",
   "sort_by_label": "Trier : {label}",
   "sort_date_created": "Date de création",
   "sort_members": "Membres",

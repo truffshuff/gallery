@@ -1714,6 +1714,14 @@ export type PersonResponseDto = {
     /** Last update date */
     updatedAt?: string;
 };
+export type AssetSlowMotionResponseDto = {
+    /** End of the slow section, in seconds from the start of the played video */
+    endTime: number;
+    /** Playback speed of the slow section, for example 0.125 */
+    rate: number;
+    /** Start of the slow section, in seconds from the start of the played video */
+    startTime: number;
+};
 export type AssetStackResponseDto = {
     /** Number of assets in stack */
     assetCount: number;
@@ -1790,6 +1798,8 @@ export type AssetResponseDto = {
     people?: PersonResponseDto[];
     /** Resolved space ID (when server auto-detects space context) */
     resolvedSpaceId?: string;
+    /** The section a player slows down, for a video recorded to be watched in slow motion. Present only on single-asset reads of such a video; absent on servers that predate it. */
+    slowMotion?: AssetSlowMotionResponseDto;
     /** Whether the viewer offers Spatial Scene for this photo: it has a depth map and the admin offers it on every photo, or the photo counts as suitable. Present only on single-asset reads. */
     spatialScene?: boolean;
     /** The per-photo choice behind spatialScene: true offered and false not offered whatever the automatic choice says, null for the automatic choice. Present only on single-asset reads while Spatial Scene is enabled. */

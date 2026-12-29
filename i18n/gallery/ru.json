@@ -2099,6 +2099,8 @@
   "signing_out": "Выход...",
   "slideshow_play_videos": "Воспроизводить видео до конца",
   "slideshow_play_videos_description": "Если выключено, видео в слайд-шоу пропускаются",
+  "slow_motion_body": "Замедленные видео с iPhone теперь замедляются в середине при воспроизведении с сервера, как в приложении «Фото» от Apple.",
+  "slow_motion_title": "Замедленная съёмка воспроизводится медленно",
   "sort_by_label": "Сортировка: {label}",
   "sort_date_created": "Дата создания",
   "sort_members": "Участники",

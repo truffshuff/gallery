@@ -35966,6 +35966,10 @@
             "description": "Resolved space ID (when server auto-detects space context)",
             "type": "string"
           },
+          "slowMotion": {
+            "$ref": "#/components/schemas/AssetSlowMotionResponseDto",
+            "description": "The section a player slows down, for a video recorded to be watched in slow motion. Present only on single-asset reads of such a video; absent on servers that predate it."
+          },
           "spatialScene": {
             "description": "Whether the viewer offers Spatial Scene for this photo: it has a depth map and the admin offers it on every photo, or the photo counts as suitable. Present only on single-asset reads.",
             "type": "boolean"
@@ -36049,6 +36053,33 @@
           "updatedAt",
           "visibility",
           "width"
+        ],
+        "type": "object"
+      },
+      "AssetSlowMotionResponseDto": {
+        "properties": {
+          "endTime": {
+            "description": "End of the slow section, in seconds from the start of the played video",
+            "format": "double",
+            "minimum": 0,
+            "type": "number"
+          },
+          "rate": {
+            "description": "Playback speed of the slow section, for example 0.125",
+            "format": "double",
+            "type": "number"
+          },
+          "startTime": {
+            "description": "Start of the slow section, in seconds from the start of the played video",
+            "format": "double",
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "endTime",
+          "rate",
+          "startTime"
         ],
         "type": "object"
       },

@@ -33,6 +33,7 @@ import { MemoryRuleAssetRepository } from 'src/gallery/repositories/memory-rule-
 import { PersonCoverRepository } from 'src/gallery/repositories/person-cover.repository.js';
 import { PetFaceRepository } from 'src/gallery/repositories/pet-face.repository.js';
 import { QueueMaintenanceRepository } from 'src/gallery/repositories/queue-maintenance.repository.js';
+import { SlowMotionRepository } from 'src/gallery/repositories/slow-motion.repository.js';
 import { SmartFacetRepository } from 'src/gallery/repositories/smart-facet.repository.js';
 import { SpaceAlbumRepository } from 'src/gallery/repositories/space-album.repository.js';
 import { SpatialSceneRepository } from 'src/gallery/repositories/spatial-scene.repository.js';
@@ -52,6 +53,7 @@ import { GalleryStackService } from 'src/gallery/services/gallery-stack.service.
 import { PersonCoverService } from 'src/gallery/services/person-cover.service.js';
 import { GalleryRawUploadService } from 'src/gallery/services/raw-upload.service.js';
 import { RuleMemoryService } from 'src/gallery/services/rule-memory.service.js';
+import { SlowMotionService } from 'src/gallery/services/slow-motion.service.js';
 import { SpatialSceneService } from 'src/gallery/services/spatial-scene.service.js';
 import { StorageTemplateS3Service } from 'src/gallery/services/storage-template-s3.service.js';
 import { StorageUsageService } from 'src/gallery/services/storage-usage.service.js';
@@ -143,6 +145,7 @@ export const galleryRepositories = [
   GalleryRepositories,
   GalleryMachineLearningRepository,
   DataSaverVideoRepository,
+  SlowMotionRepository,
   VideoFaceRepository,
   PersonCoverRepository,
 ];
@@ -168,6 +171,7 @@ export const galleryServices = [
   PetDetectionService,
   SpatialSceneService,
   DataSaverVideoService,
+  SlowMotionService,
   PetRecognitionService,
   SharedSpaceService,
   StorageMigrationService,

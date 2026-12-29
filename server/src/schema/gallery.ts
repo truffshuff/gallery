@@ -9,6 +9,7 @@ import { AssetFavoriteTable } from 'src/schema/tables/asset-favorite.table.js';
 import { AssetImageAdjustTable } from 'src/schema/tables/asset-image-adjust.table.js';
 import { AssetJobStatusGalleryTable } from 'src/schema/tables/asset-job-status-gallery.table.js';
 import { AssetQualityTable } from 'src/schema/tables/asset-quality.table.js';
+import { AssetSlowMotionTable } from 'src/schema/tables/asset-slow-motion.table.js';
 import { AssetSpatialSceneOfferTable } from 'src/schema/tables/asset-spatial-scene-offer.table.js';
 import { AssetSpatialSceneTable } from 'src/schema/tables/asset-spatial-scene.table.js';
 import { AssetVideoTrimTable } from 'src/schema/tables/asset-video-trim.table.js';
@@ -79,6 +80,7 @@ export const galleryTables = [
   AssetFavoriteTable,
   AssetFavoriteAuditTable,
   AssetImageAdjustTable,
+  AssetSlowMotionTable,
   AssetSpatialSceneTable,
   AssetSpatialSceneOfferTable,
   AssetFaceVideoFrameTable,
@@ -149,6 +151,7 @@ export interface GalleryDB {
   asset_favorite: AssetFavoriteTable;
   asset_favorite_audit: AssetFavoriteAuditTable;
   asset_image_adjust: AssetImageAdjustTable;
+  asset_slow_motion: AssetSlowMotionTable;
   asset_spatial_scene: AssetSpatialSceneTable;
   asset_spatial_scene_offer: AssetSpatialSceneOfferTable;
   asset_face_video_frame: AssetFaceVideoFrameTable;

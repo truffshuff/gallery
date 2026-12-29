@@ -2104,6 +2104,8 @@
   "signing_out": "Signing out...",
   "slideshow_play_videos": "Play videos to the end",
   "slideshow_play_videos_description": "When off, videos are left out of the slideshow",
+  "slow_motion_body": "Slow-motion videos from an iPhone now slow down in the middle when you play them from the server, as they do in Apple's Photos app.",
+  "slow_motion_title": "Slow motion plays slowly",
   "sort_by_label": "Sort: {label}",
   "sort_date_created": "Date created",
   "sort_members": "Members",

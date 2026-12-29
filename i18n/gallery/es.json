@@ -2098,6 +2098,8 @@
   "signing_out": "Cerrando sesión...",
   "slideshow_play_videos": "Reproducir los vídeos hasta el final",
   "slideshow_play_videos_description": "Si está desactivado, los vídeos se omiten en la presentación",
+  "slow_motion_body": "Los vídeos a cámara lenta de un iPhone ahora se ralentizan en el centro cuando los reproduces desde el servidor, como en la app Fotos de Apple.",
+  "slow_motion_title": "La cámara lenta se reproduce lenta",
   "sort_by_label": "Ordenar: {label}",
   "sort_date_created": "Fecha de creación",
   "sort_members": "Miembros",

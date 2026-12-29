@@ -2116,6 +2116,8 @@
   "signing_out": "正在退出登录...",
   "slideshow_play_videos": "将视频播放到结束",
   "slideshow_play_videos_description": "关闭后，幻灯片放映将跳过视频",
+  "slow_motion_body": "从服务器播放 iPhone 拍摄的慢动作视频时，中间部分现在会放慢，与 Apple“照片”应用中一样。",
+  "slow_motion_title": "慢动作视频以慢速播放",
   "sort_by_label": "排序：{label}",
   "sort_date_created": "创建日期",
   "sort_members": "成员",

@@ -2100,6 +2100,8 @@
   "signing_out": "Uitloggen...",
   "slideshow_play_videos": "Video's tot het einde afspelen",
   "slideshow_play_videos_description": "Uit: video's worden overgeslagen in de diavoorstelling",
+  "slow_motion_body": "Slowmotionvideo's van een iPhone vertragen nu in het midden wanneer je ze vanaf de server afspeelt, net als in de Foto's-app van Apple.",
+  "slow_motion_title": "Slow motion speelt langzaam af",
   "sort_by_label": "Sorteren: {label}",
   "sort_date_created": "Aanmaakdatum",
   "sort_members": "Leden",

@@ -774,6 +774,8 @@ DROP TABLE IF EXISTS "asset_spatial_scene_offer" CASCADE;
 -- Data Saver video copies. Immich has no equivalent; the <assetId>_ds.mp4
 -- files stay in the encoded-video folder, where Immich never reads them.
 DROP TABLE IF EXISTS "asset_data_saver_video" CASCADE;
+-- Which videos play in slow motion. Read from the files, which stay as they are.
+DROP TABLE IF EXISTS "asset_slow_motion" CASCADE;
 -- Best frames of video faces. The faces stay in asset_face; the <assetId>_faces/
 -- folders stay in the thumbnails folder, where Immich never reads them.
 DROP TABLE IF EXISTS "asset_face_video_frame" CASCADE;
@@ -1317,6 +1319,7 @@ DELETE FROM "kysely_migrations"
   '1801650000000-RestoreSpacePersonMetadataAuthors',
   '1802000000000-RaiseAspectClassPanoramaThreshold',
   '1802300000000-AddSharedSpaceWithheldNames',
+  '1802800000000-AddAssetSlowMotionTable',
   -- Pre-rename name, recorded by builds from before the ledger split: this migration was
   -- renumbered off 1793000000000 when fork PR #1060 took that timestamp, but rolling RC instances
   -- had already recorded the pre-rename name. Drop that row too, or upstream's migrator aborts
@@ -1432,6 +1435,7 @@ BEGIN
        'asset_image_adjust',
        'asset_spatial_scene', 'asset_spatial_scene_offer',
        'asset_data_saver_video',
+       'asset_slow_motion',
        'asset_face_video_frame',
        'person_cover', 'shared_space_person_cover',
        'person_identity',

@@ -430,6 +430,9 @@ export class MetadataService extends BaseService {
           lockedPropertiesBehavior: 'skip',
         });
         await this.applyTagList(asset);
+        if (asset.type === AssetType.Video) {
+          await this.saveSlowMotion(exifData, exifTags['Full-frame-rate-playback-intent']);
+        }
       },
     );
 

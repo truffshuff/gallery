@@ -3,6 +3,7 @@
   import FaceEditorPanel from '#lib/components/asset-viewer/face-editor/FaceEditorPanel.svelte';
   import { assetViewerFadeDuration } from '#lib/constants.ts';
   import VideoFaceBox from '#lib/gallery/asset-viewer/VideoFaceBox.svelte';
+  import { slowMotionPlayback } from '#lib/gallery/asset-viewer/slow-motion.ts';
   import { galleryViewerVideo } from '#lib/gallery/asset-viewer/viewer-video.ts';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
@@ -96,6 +97,7 @@
 
     return getAssetPlaybackUrl({ id: assetId, cacheKey });
   });
+  const slowMotion = $derived(slowMotionPlayback(assetId === asset.id ? asset.slowMotion : undefined));
   let isScrubbing = $state(false);
   const aspectRatio = $derived(asset.width && asset.height ? `${asset.width} / ${asset.height}` : undefined);
   let showVideo = $state(false);
@@ -414,6 +416,7 @@
             }}
             onclose={onClose}
             {@attach galleryViewerVideo}
+            {@attach slowMotion}
             poster={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Preview, cacheKey })}
           ></hls-video>
         {:else}
@@ -442,6 +445,7 @@
             }}
             onclose={onClose}
             {@attach galleryViewerVideo}
+            {@attach slowMotion}
             poster={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Preview, cacheKey })}
           ></video>
         {/if}

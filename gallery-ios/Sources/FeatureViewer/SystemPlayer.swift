@@ -1,5 +1,6 @@
 #if canImport(UIKit)
 import AVFoundation
+import CoreModel
 import GalleryImages
 import Photos
 import UIDesign
@@ -20,6 +21,8 @@ import UIKit
   private var watches: [NSKeyValueObservation] = []
   private var ticks: Any?
   private var ends: (any NSObjectProtocol)?
+  private var slowing: Task<Void, Never>?
+  private var slowTicks: Any?
 
   public init() {
     layer.player = player
@@ -63,6 +66,25 @@ import UIKit
       MainActor.assumeIsolated { self?.onEvent(.at(time.seconds)) }
     }
     player.replaceCurrentItem(with: item)
+    if let slowMotion = video.slowMotion {
+      slowing = Task { [weak self] in
+        guard let slow = await slowMotion(), !Task.isCancelled else { return }
+        self?.play(slowly: slow)
+      }
+    }
+  }
+
+  /// Told of the time more often too: a tenth of a second lasts almost a second when it is slow.
+  private func play(slowly slow: SlowMotion) {
+    slowTicks = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 60), queue: .main) { [weak self] time in
+      MainActor.assumeIsolated {
+        guard let self else { return }
+        self.onEvent(.at(time.seconds))
+        let rate = Float(slow.rate(at: time.seconds))
+        // A rate starts a player that is paused.
+        if self.player.timeControlStatus != .paused, abs(self.player.rate - rate) > 0.001 { self.player.rate = rate }
+      }
+    }
   }
 
   private var isOver = false
@@ -101,6 +123,10 @@ import UIKit
     watches = []
     if let ticks { player.removeTimeObserver(ticks) }
     ticks = nil
+    slowing?.cancel()
+    slowing = nil
+    if let slowTicks { player.removeTimeObserver(slowTicks) }
+    slowTicks = nil
     if let ends { NotificationCenter.default.removeObserver(ends) }
     ends = nil
     isOver = false

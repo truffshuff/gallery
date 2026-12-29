@@ -76,6 +76,7 @@ import de.opennoodle.gallery.core.model.RemoteId
 import de.opennoodle.gallery.core.model.Route
 import de.opennoodle.gallery.core.model.Session
 import de.opennoodle.gallery.core.model.SessionState
+import de.opennoodle.gallery.core.model.SlowMotion
 import de.opennoodle.gallery.core.model.Tab
 import de.opennoodle.gallery.feature.viewer.ActOutcome
 import de.opennoodle.gallery.feature.viewer.ExoClips
@@ -96,6 +97,7 @@ import de.opennoodle.gallery.core.rest.extras.momentsOf
 import de.opennoodle.gallery.core.rest.extras.offerSpatialScene
 import de.opennoodle.gallery.core.rest.extras.peopleInVideo
 import de.opennoodle.gallery.core.rest.extras.refreshDepth
+import de.opennoodle.gallery.core.rest.extras.slowMotionOf
 import de.opennoodle.gallery.core.rest.extras.spatialFactsOf
 import de.opennoodle.gallery.feature.viewer.ViewerPicture
 import de.opennoodle.gallery.feature.viewer.ViewerPictures
@@ -126,7 +128,7 @@ fun rememberViewer(core: AppCore, model: MainViewModel, activity: Activity, adds
     val settings = core.appSettings.state.map { it.viewer }.stateIn(scope, SharingStarted.Eagerly, core.appSettings.state.value.viewer)
     val metrics = activity.resources.displayMetrics
     ViewerStage(
-      scope, core.pageTimelines.viewing(), AppViewerPictures(core), ExoClips(activity.applicationContext, SessionClips(activity.applicationContext, core)::sourceOf),
+      scope, core.pageTimelines.viewing(), AppViewerPictures(core), viewerClips(activity.applicationContext, core),
       AddingViewerActions(AppViewerActions(core, model, activity) { strings }, adds), online, settings, { min(metrics.widthPixels, metrics.heightPixels) },
       core.casting, { edit -> core.appSettings.change { it.copy(viewer = edit(it.viewer)) } }, AppViewerExtras(core),
       PhotoTexts(core.collections::photoText), model.keptClip, activity::isChangingConfigurations, model.keptPicture,
@@ -195,6 +197,11 @@ private class AppViewerPictures(private val core: AppCore) : ViewerPictures {
   }
 }
 
+private fun viewerClips(context: Context, core: AppCore): ExoClips {
+  val clips = SessionClips(context, core)
+  return ExoClips(context, clips::slowMotion, clips::sourceOf)
+}
+
 /**
  * Where a photo's moving pictures are: on this phone, or on the server while it answers, with the session like everything else
  * for the viewer and for memories alike. [original]: the uploaded file instead of the server's copy for playing.
@@ -214,6 +221,17 @@ class SessionClips(private val context: Context, private val core: AppCore) {
     ) { unmetered(context) }.of(id)
     val address = core.connection.media(session, path).build().url
     return source(OkHttpDataSource.Factory(callsOf(core.connection, session, path)), "$address".toUri())
+  }
+
+  /** Null where the server cannot be asked: the video plays at its own speed then. */
+  suspend fun slowMotion(photo: AssetDetails): SlowMotion? {
+    val id = photo.ref.remote?.takeIf { photo.kind == AssetKind.Video } ?: return null
+    val session = (core.sessions.state.value as? SessionState.Active)?.session ?: return null
+    return try {
+      slowMotionOf(ApiCaller(core.connection.transport(session)), id)
+    } catch (_: AppException) {
+      null
+    }
   }
 
   /** Not where the server's version is an edited one, which this is not. */

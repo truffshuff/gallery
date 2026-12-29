@@ -4,8 +4,11 @@ import type { AssetFace } from 'src/database.js';
 import { AssetResponseDto } from 'src/dtos/asset-response.dto.js';
 import type { AuthDto } from 'src/dtos/auth.dto.js';
 import type { SystemConfig } from 'src/dtos/config.dto.js';
+import { AssetType } from 'src/enum.js';
+import type { SlowMotionRepository } from 'src/gallery/repositories/slow-motion.repository.js';
 import type { SpatialSceneRepository } from 'src/gallery/repositories/spatial-scene.repository.js';
 import { checkAssetEditAccess } from 'src/gallery/utils/access-grants.js';
+import { getSlowMotionSection } from 'src/gallery/utils/slow-motion.js';
 import { isSpatialSceneEnabled, isSpatialSceneOffered } from 'src/gallery/utils/spatial-scene.js';
 import {
   fillFromUploader,
@@ -23,6 +26,7 @@ type AssetResponseOverlayDependencies = {
   access: AccessRepository;
   faceIdentity: FaceIdentityRepository;
   sharedSpace: SharedSpaceRepository;
+  slowMotion: SlowMotionRepository;
   spatialScene: SpatialSceneRepository;
   getConfig: () => Promise<SystemConfig>;
 };
@@ -32,7 +36,7 @@ Fork overlay on GET /assets/:id (AssetService.get), applied after upstream maps 
 (named in `spaceId`, or the space the server finds for the viewer; the uploader's names fill in for a viewer who also
 reads the photo through an album or partner sharing), the owner's identity-resolved names and
 birthdays, hidden-people filtering for album and partner viewers, `canEdit`, and `spatialScene` with
-`spatialSceneChoice`. Shared-link sessions get only the two Spatial Scene fields; the rest is left as upstream
+`spatialSceneChoice`, and `slowMotion`. Shared-link sessions get only the Spatial Scene and slow-motion fields; the rest is left as upstream
 returns them.
 */
 export const applyAssetResponseOverlay = async (
@@ -53,6 +57,11 @@ export const applyAssetResponseOverlay = async (
 ): Promise<void> => {
   // Before the shared-link return: a link viewer may open the depth map like any other view of the photo.
   Object.assign(data, await resolveSpatialScene(deps, id, faces));
+
+  if (data.type === AssetType.Video) {
+    const slowMotion = await deps.slowMotion.get(id);
+    data.slowMotion = slowMotion && getSlowMotionSection(slowMotion);
+  }
 
   if (auth.sharedLink) {
     return;

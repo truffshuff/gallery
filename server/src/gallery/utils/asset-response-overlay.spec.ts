@@ -1,4 +1,5 @@
 import type { AssetResponseDto } from 'src/dtos/asset-response.dto.js';
+import { AssetType } from 'src/enum.js';
 import { galleryMachineLearningDefaults } from 'src/gallery/dtos/config.dto.js';
 import { applyAssetResponseOverlay } from 'src/gallery/utils/asset-response-overlay.js';
 import { factory } from 'test/small.factory.js';
@@ -72,5 +73,33 @@ describe('applyAssetResponseOverlay, Spatial Scene', () => {
     const { data } = await resolve({ scene: undefined, offer: true });
     expect(data).toMatchObject({ spatialScene: false, spatialSceneChoice: true });
     expect(data.spatialSceneDepthMapCreatedAt).toBeUndefined();
+  });
+});
+
+describe('applyAssetResponseOverlay, slow motion', () => {
+  const row = { rate: 0.125, duration: 10_000, trimStart: null, trimEnd: null };
+
+  const resolveVideo = async (type: AssetType) => {
+    const slowMotion = { get: vi.fn().mockResolvedValue(row) };
+    const data = { type } as AssetResponseDto;
+    await applyAssetResponseOverlay(
+      {
+        slowMotion,
+        getConfig: () => Promise.resolve({ machineLearning: { ...galleryMachineLearningDefaults, enabled: false } }),
+      } as any,
+      { auth: factory.auth({ sharedLink: {} }), id: 'asset-1', data, faces: [] },
+    );
+    return { data, slowMotion };
+  };
+
+  it('tells the player which section is slow, shared links included', async () => {
+    const { data } = await resolveVideo(AssetType.Video);
+    expect(data.slowMotion).toEqual({ rate: 0.125, startTime: 1.5, endTime: 8.5 });
+  });
+
+  it('does not ask for a photo', async () => {
+    const { data, slowMotion } = await resolveVideo(AssetType.Image);
+    expect(data.slowMotion).toBeUndefined();
+    expect(slowMotion.get).not.toHaveBeenCalled();
   });
 });

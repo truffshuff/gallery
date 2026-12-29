@@ -31,11 +31,18 @@ public enum VideoPlan {
 /// A video to play, and what it needs while it plays.
 public struct PlayableVideo: Sendable {
   public let asset: AVAsset
+  /// Asked while it starts, so that nothing waits for it. The photo library slows its own videos down by itself.
+  public let slowMotion: (@Sendable () async -> SlowMotion?)?
   private let keep: (any Sendable)?
 
-  public init(_ asset: AVAsset, keeping keep: (any Sendable)? = nil) {
+  public init(_ asset: AVAsset, slowMotion: (@Sendable () async -> SlowMotion?)? = nil, keeping keep: (any Sendable)? = nil) {
     self.asset = asset
+    self.slowMotion = slowMotion
     self.keep = keep
+  }
+
+  func slowed(_ slowMotion: (@Sendable () async -> SlowMotion?)?) -> PlayableVideo {
+    PlayableVideo(asset, slowMotion: slowMotion, keeping: keep)
   }
 }
 
@@ -56,11 +63,13 @@ public struct VideoLoader: ViewerVideos {
   private let offered: @Sendable () -> Bool
   private let cost: @Sendable () -> NetworkCost
   private let offline: @Sendable () -> Bool
+  private let slowMotion: (@Sendable (RemoteId) async -> SlowMotion?)?
 
-  /// `offered`: the server makes small copies. `cost`: of the network, now.
+  /// `offered`: the server makes small copies. `cost`: of the network, now. `slowMotion`: what the server says of a video.
   public init(
     device: (any DeviceVideos)?, streams: (any VideoStreams)?, settings: @escaping @Sendable () -> ViewerSettings,
-    offered: @escaping @Sendable () -> Bool, cost: @escaping @Sendable () -> NetworkCost, offline: @escaping @Sendable () -> Bool
+    offered: @escaping @Sendable () -> Bool, cost: @escaping @Sendable () -> NetworkCost, offline: @escaping @Sendable () -> Bool,
+    slowMotion: (@Sendable (RemoteId) async -> SlowMotion?)? = nil
   ) {
     self.device = device
     self.streams = streams
@@ -68,6 +77,7 @@ public struct VideoLoader: ViewerVideos {
     self.offered = offered
     self.cost = cost
     self.offline = offline
+    self.slowMotion = slowMotion
   }
 
   public func video(_ row: ViewerRow) async -> PlayableVideo? {
@@ -79,7 +89,9 @@ public struct VideoLoader: ViewerVideos {
         guard let streams else { continue }
         let s = settings()
         let route = VideoRoute.choose(original: s.originalVideo, dataSaver: s.dataSaver, offered: offered(), cost: cost)
-        return StreamedVideo.make(streams, route.path(id))
+        let video = StreamedVideo.make(streams, route.path(id))
+        guard row.isVideo, let slowMotion else { return video }
+        return video?.slowed { await slowMotion(id) }
       }
       if Task.isCancelled { return nil }
     }

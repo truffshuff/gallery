@@ -30,7 +30,8 @@ class WhatsNewTest {
     for (one in WhatsNew.highlights) {
       val image = Regex("""${one.name.replaceFirstChar(Char::lowercase)}\(image: 'assets/feature_message/([^']+)'""").find(models)?.groupValues?.get(1)
       assertEquals(image, one.image)
-      assertTrue("$image", File("build/feature-message/feature_message/$image").isFile)
+      // None: a placeholder is shown until there is one.
+      if (image != null) assertTrue("$image", File("build/feature-message/feature_message/$image").isFile)
     }
   }
 

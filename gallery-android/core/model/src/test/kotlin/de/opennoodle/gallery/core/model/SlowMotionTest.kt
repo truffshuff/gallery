@@ -1,0 +1,31 @@
+package de.opennoodle.gallery.core.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SlowMotionTest {
+  private val slow = SlowMotion(0.125, 1.5, 8.5)
+
+  @Test
+  fun slowInsideTheSectionOnly() {
+    assertEquals(listOf(1.0, 1.0, 0.125, 1.0, 1.0), listOf(0.0, 1.5, 5.0, 8.5, 10.0).map(slow::rateAt))
+    assertEquals(0.5625, slow.rateAt(1.6), 1e-6)
+    assertEquals(0.5625, slow.rateAt(8.4), 1e-6)
+  }
+
+  @Test
+  fun aShortSectionStillGetsSlow() = assertEquals(0.25, SlowMotion(0.25, 0.1, 0.4).rateAt(0.25), 0.0)
+
+  @Test
+  fun aTrimIntoTheSectionStartsSlow() = assertEquals(0.25, SlowMotion(0.25, 0.0, 2.0).rateAt(0.0), 0.0)
+
+  @Test
+  fun whatCannotBePlayed() {
+    assertTrue(slow.isPlayable)
+    assertFalse(SlowMotion(0.0, 1.0, 2.0).isPlayable)
+    assertFalse(SlowMotion(1.0, 1.0, 2.0).isPlayable)
+    assertFalse(SlowMotion(0.25, 2.0, 2.0).isPlayable)
+  }
+}

@@ -13,6 +13,12 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
 import de.opennoodle.gallery.core.api.AssetDetails
+import de.opennoodle.gallery.core.model.SlowMotion
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * The moving pictures of a photo: a video, or the moving part of a motion photo. Where they are and with what credentials is the
@@ -69,12 +75,18 @@ interface Clip {
 
 /** [source] knows where a photo's clip is, if anywhere. */
 @OptIn(UnstableApi::class)
-class ExoClips(private val context: Context, private val source: (AssetDetails, Boolean) -> MediaSource?) : ClipSources {
-  override fun open(photo: AssetDetails, original: Boolean): Clip? = source(photo, original)?.let { ExoClip(context, it) }
+class ExoClips(
+  private val context: Context,
+  /** Asked while the clip starts, so that nothing waits for it. */
+  private val slowMotion: suspend (AssetDetails) -> SlowMotion? = { null },
+  private val source: (AssetDetails, Boolean) -> MediaSource?,
+) : ClipSources {
+  override fun open(photo: AssetDetails, original: Boolean): Clip? = source(photo, original)?.let { ExoClip(context, it) { slowMotion(photo) } }
 }
 
 @OptIn(UnstableApi::class)
-private class ExoClip(context: Context, private val source: MediaSource) : Clip {
+private class ExoClip(context: Context, private val source: MediaSource, private val slowMotion: suspend () -> SlowMotion?) : Clip {
+  private val scope = MainScope()
   private val player = ExoPlayer.Builder(context).setHandleAudioBecomingNoisy(true).build()
   private var listener: Clip.Listener? = null
   private var muted = false
@@ -116,11 +128,22 @@ private class ExoClip(context: Context, private val source: MediaSource) : Clip 
       player.addListener(events)
       player.setMediaSource(source)
       player.prepare()
+      scope.launch { slowMotion()?.let { follow(it) } }
     } else if (isDetached) {
       // Nobody heard it.
       if (player.playerError != null) listener.onFailed() else if (player.playbackState == Player.STATE_ENDED) listener.onEnd()
     }
     isDetached = false
+  }
+
+  private suspend fun follow(slow: SlowMotion) {
+    while (true) {
+      val rate = slow.rateAt(player.currentPosition / 1000.0).toFloat()
+      val now = player.playbackParameters.speed
+      // Each change interrupts the sound a little, so the way there takes a few steps.
+      if (abs(rate - now) > STEP || rate != now && (rate == 1f || rate == slow.rate.toFloat())) player.setPlaybackSpeed(rate)
+      delay(FRAME_MS)
+    }
   }
 
   override fun detach() {
@@ -160,8 +183,14 @@ private class ExoClip(context: Context, private val source: MediaSource) : Clip 
   override fun seek(to: Long) = player.seekTo(to.coerceAtLeast(0))
 
   override fun release() {
+    scope.cancel()
     listener = null
     player.removeListener(events)
     player.release()
+  }
+
+  private companion object {
+    const val STEP = 0.1f
+    const val FRAME_MS = 16L
   }
 }

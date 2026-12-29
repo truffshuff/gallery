@@ -13,6 +13,7 @@ import { MemoryRuleAssetRepository } from 'src/gallery/repositories/memory-rule-
 import { PersonCoverRepository } from 'src/gallery/repositories/person-cover.repository.js';
 import { PetFaceRepository } from 'src/gallery/repositories/pet-face.repository.js';
 import { QueueMaintenanceRepository } from 'src/gallery/repositories/queue-maintenance.repository.js';
+import { SlowMotionRepository } from 'src/gallery/repositories/slow-motion.repository.js';
 import { SmartFacetRepository } from 'src/gallery/repositories/smart-facet.repository.js';
 import { SpaceAlbumRepository } from 'src/gallery/repositories/space-album.repository.js';
 import { SpatialSceneRepository } from 'src/gallery/repositories/spatial-scene.repository.js';
@@ -62,6 +63,7 @@ export const GALLERY_REPOSITORY_DEPENDENCIES = [
   CleanupRepository,
   SpatialSceneRepository,
   DataSaverVideoRepository,
+  SlowMotionRepository,
   VideoFaceRepository,
   PersonCoverRepository,
 ] as const;
@@ -99,6 +101,7 @@ export class GalleryRepositories {
     public cleanupRepository: CleanupRepository,
     public spatialSceneRepository: SpatialSceneRepository,
     public dataSaverVideoRepository: DataSaverVideoRepository,
+    public slowMotionRepository: SlowMotionRepository,
     public videoFaceRepository: VideoFaceRepository,
     public personCoverRepository: PersonCoverRepository,
   ) {}

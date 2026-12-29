@@ -12,6 +12,7 @@ import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.opennoodle.gallery.core.api.AssetKind
+import de.opennoodle.gallery.core.model.SlowMotion
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -119,6 +120,40 @@ class ExoClipTest {
     clip.mute(true)
     clip.mute(false)
     until("it asks once more") { sound.lastAudioFocusRequest !== asked }
+  }
+
+  /** Played into, not sought: Robolectric's sound has played whatever it was given, which a seek in slowed sound shows. */
+  @Test
+  fun `a slow section takes longer, and the rest does not`() {
+    slowed { clip ->
+      assertEquals("before it", 1.0, speedOf(clip), 0.2)
+      until("it is in it") { clip.position > 2_250 }
+      assertEquals("in it", 0.125, speedOf(clip), 0.05)
+    }
+    slowed(from = 8_200) { clip -> assertEquals("after it", 1.0, speedOf(clip), 0.2) }
+  }
+
+  private fun slowed(from: Long = 0, check: (Clip) -> Unit) {
+    val clip = ExoClips(context, { SlowMotion(0.125, 2.0, 8.0) }) { _, _ -> SilenceMediaSource(LENGTH_MS * 1_000) }.open(photo(1, kind = AssetKind.Video), false)!!
+    try {
+      clip.start(TextureView(context), Heard())
+      clip.seek(from)
+      clip.play(true)
+      until("it plays") { clip.position > from }
+      check(clip)
+    } finally {
+      clip.release()
+    }
+  }
+
+  /** How much of it goes by in a second of the clock. */
+  private fun speedOf(clip: Clip): Double {
+    val before = clip.position
+    repeat(50) {
+      shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+      Thread.sleep(5)
+    }
+    return (clip.position - before) / 1000.0
   }
 
   /** Time for the player's own thread to do what it was told. */

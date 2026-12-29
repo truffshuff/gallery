@@ -2101,6 +2101,8 @@
   "signing_out": "Abmeldung läuft...",
   "slideshow_play_videos": "Videos bis zum Ende abspielen",
   "slideshow_play_videos_description": "Wenn aus, werden Videos in der Diashow übersprungen",
+  "slow_motion_body": "Zeitlupenvideos von einem iPhone werden jetzt in der Mitte langsam, wenn du sie vom Server abspielst, wie in der Fotos-App von Apple.",
+  "slow_motion_title": "Zeitlupe läuft langsam",
   "sort_by_label": "Sortieren: {label}",
   "sort_date_created": "Erstellungsdatum",
   "sort_members": "Mitglieder",

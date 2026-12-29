@@ -2098,6 +2098,8 @@
   "signing_out": "Disconnessione...",
   "slideshow_play_videos": "Riproduci i video fino alla fine",
   "slideshow_play_videos_description": "Se disattivato, i video vengono saltati nella presentazione",
+  "slow_motion_body": "I video al rallentatore di un iPhone ora rallentano nella parte centrale quando li riproduci dal server, come nell'app Foto di Apple.",
+  "slow_motion_title": "I video al rallentatore sono lenti",
   "sort_by_label": "Ordina: {label}",
   "sort_date_created": "Data di creazione",
   "sort_members": "Membri",

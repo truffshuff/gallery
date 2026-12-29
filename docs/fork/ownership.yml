@@ -204,6 +204,7 @@ features:
       - storage-usage-accounting
       - database-backups-to-s3
       - data-saver-video
+      - slow-motion-playback
     risk: high
     domains: [server, web, database, ci, e2e, mobile]
     owned_paths:
@@ -219,6 +220,13 @@ features:
       - server/src/gallery/dtos/data-saver-video.dto.ts
       - server/src/schema/tables/asset-data-saver-video.table.ts
       - server/test/medium/specs/repositories/data-saver-video.repository.spec.ts
+      - server/src/gallery/services/slow-motion.service.ts
+      - server/src/gallery/repositories/slow-motion.repository.ts
+      - server/src/gallery/utils/slow-motion*.ts
+      - server/src/gallery/dtos/slow-motion.dto.ts
+      - server/src/schema/tables/asset-slow-motion.table.ts
+      - web/src/lib/gallery/asset-viewer/slow-motion*.ts
+      - docs/docs/features/slow-motion.md
       - web/src/lib/gallery/components/admin/data-saver-video-settings*
       - mobile/lib/gallery/video/data_saver_video.dart
       - mobile/test/gallery/video/data_saver_video*
@@ -309,10 +317,11 @@ features:
       - server/src/backends/**
       - server/test/medium/specs/repositories/storage-migration*.spec.ts
     database:
-      tables: [storage_migration_log, asset_duplicate_checksums, asset_data_saver_video]
+      tables: [storage_migration_log, asset_duplicate_checksums, asset_data_saver_video, asset_slow_motion]
       migration_globs:
         - server/src/schema/migrations-gallery/*Storage*.ts
         - server/src/schema/migrations-gallery/*DataSaver*.ts
+        - server/src/schema/migrations-gallery/*SlowMotion*.ts
         - server/src/schema/migrations-gallery/*DuplicateChecksum*.ts
     required_checks: [storage-migration-tests, storage-migration-e2e]
 

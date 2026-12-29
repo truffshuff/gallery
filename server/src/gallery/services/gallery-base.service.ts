@@ -7,6 +7,7 @@ import { assetEditJobData, sendAssetEditReady } from 'src/gallery/utils/asset-ed
 import type { AssetUpdateRepositories } from 'src/gallery/utils/asset-update-hooks.js';
 import { BackendMediaServer } from 'src/gallery/utils/backend-media-server.js';
 import { PersonViewerReads } from 'src/gallery/utils/person-viewer-reads.js';
+import { SLOW_MOTION_MIN_FPS, getSlowMotionRate } from 'src/gallery/utils/slow-motion.js';
 import { computePhysicalUsage } from 'src/gallery/utils/storage-usage.js';
 import { VideoFaceDetector } from 'src/gallery/utils/video-face-detector.js';
 import { findWorkFilesInUse } from 'src/gallery/utils/work-files.js';
@@ -69,6 +70,18 @@ export abstract class GalleryBaseService {
     );
   }
 
+  /** Called by metadata extraction for every video, so a replaced file is looked at again. */
+  protected async saveSlowMotion(
+    { assetId, fps, make }: { assetId: string; fps?: number | null; make?: string | null },
+    fullFrameRateIntent: unknown,
+  ): Promise<void> {
+    if (fps && fps >= SLOW_MOTION_MIN_FPS) {
+      await this.slowMotionRepository.upsert(assetId, getSlowMotionRate({ fps, make, fullFrameRateIntent }));
+    } else {
+      await this.slowMotionRepository.delete(assetId);
+    }
+  }
+
   // Copied from `galleryRepositories` by initGallery()
   declare protected assetFavoriteRepository: GalleryRepositories['assetFavoriteRepository'];
   declare protected classificationRepository: GalleryRepositories['classificationRepository'];
@@ -98,6 +111,7 @@ export abstract class GalleryBaseService {
   declare protected cleanupRepository: GalleryRepositories['cleanupRepository'];
   declare protected spatialSceneRepository: GalleryRepositories['spatialSceneRepository'];
   declare protected dataSaverVideoRepository: GalleryRepositories['dataSaverVideoRepository'];
+  declare protected slowMotionRepository: GalleryRepositories['slowMotionRepository'];
   declare protected videoFaceRepository: GalleryRepositories['videoFaceRepository'];
   declare protected personCoverRepository: GalleryRepositories['personCoverRepository'];
 
