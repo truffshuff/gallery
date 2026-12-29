@@ -431,7 +431,7 @@ export class MetadataService extends BaseService {
         });
         await this.applyTagList(asset);
         if (asset.type === AssetType.Video) {
-          await this.saveSlowMotion(exifData, exifTags['Full-frame-rate-playback-intent']);
+          await this.saveSlowMotion(exifData, exifTags.FullFrameRatePlaybackIntent);
         }
       },
     );

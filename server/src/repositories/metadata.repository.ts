@@ -26,7 +26,7 @@ interface ImmichTagOverrides {
   MediaGroupUUID?: string;
   ImagePixelDepth?: string;
   FocalLength?: number;
-  'Full-frame-rate-playback-intent'?: number;
+  FullFrameRatePlaybackIntent?: number;
   Duration?: number | string | ExifDuration;
   EmbeddedVideoType?: string;
   EmbeddedVideoFile?: BinaryField;
@@ -110,7 +110,7 @@ export const IMMICH_TAGS = [
   'ExposureTime',
   'FNumber',
   'FocalLength',
-  'Full-frame-rate-playback-intent',
+  'FullFrameRatePlaybackIntent',
   'GPSDateTime',
   'GPSLatitude',
   'GPSLongitude',

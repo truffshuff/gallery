@@ -76,6 +76,8 @@ import UIKit
 
   /// Told of the time more often too: a tenth of a second lasts almost a second when it is slow.
   private func play(slowly slow: SlowMotion) {
+    // The sound gets deeper, as in Photos: kept at its pitch, it is garbled this slow.
+    player.currentItem?.audioTimePitchAlgorithm = .varispeed
     slowTicks = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 60), queue: .main) { [weak self] time in
       MainActor.assumeIsolated {
         guard let self else { return }

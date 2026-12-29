@@ -5,6 +5,7 @@ const slowMotion = { rate: 0.125, startTime: 1.5, endTime: 8.5 };
 class FakeVideo extends EventTarget {
   currentTime = 0;
   paused = true;
+  preservesPitch = true;
   readyState: number = HTMLMediaElement.HAVE_ENOUGH_DATA;
   #rate = 1;
   get playbackRate() {
@@ -74,6 +75,13 @@ describe('slowMotionPlayback', () => {
       at(9);
       expect(video.playbackRate).toBe(1);
     }
+  });
+
+  it('lets the sound get deeper, until a speed is chosen in the menu', () => {
+    expect(video.preservesPitch).toBe(false);
+    at(5);
+    video.playbackRate = 2;
+    expect(video.preservesPitch).toBe(true);
   });
 
   it('leaves a speed chosen in the menu alone', () => {

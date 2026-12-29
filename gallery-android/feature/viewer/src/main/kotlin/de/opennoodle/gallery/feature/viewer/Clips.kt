@@ -8,6 +8,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -141,7 +142,10 @@ private class ExoClip(context: Context, private val source: MediaSource, private
       val rate = slow.rateAt(player.currentPosition / 1000.0).toFloat()
       val now = player.playbackParameters.speed
       // Each change interrupts the sound a little, so the way there takes a few steps.
-      if (abs(rate - now) > STEP || rate != now && (rate == 1f || rate == slow.rate.toFloat())) player.setPlaybackSpeed(rate)
+      if (abs(rate - now) > STEP || rate != now && (rate == 1f || rate == slow.rate.toFloat())) {
+        // The sound gets deeper with the speed: kept at its pitch, it is garbled this slow.
+        player.playbackParameters = PlaybackParameters(rate, rate)
+      }
       delay(FRAME_MS)
     }
   }

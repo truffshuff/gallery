@@ -17,7 +17,8 @@ export const slowMotionRateAt = ({ rate, startTime, endTime }: SlowMotion, time:
 
 /**
 Plays the slow section of a slow-motion video slowly. A speed chosen in the menu wins until the next video, so the
-whole video can still be watched at normal speed.
+whole video can still be watched at normal speed. The sound gets deeper with the speed, as Apple's players do it: kept at
+its pitch, it is garbled this slow.
 */
 export const slowMotionPlayback = (slowMotion: SlowMotion | undefined): Attachment<HTMLVideoElement> => {
   return (video) => {
@@ -27,6 +28,7 @@ export const slowMotionPlayback = (slowMotion: SlowMotion | undefined): Attachme
 
     let applied = video.playbackRate;
     let frame = 0;
+    video.preservesPitch = false;
 
     const update = () => {
       const rate = slowMotionRateAt(slowMotion, video.currentTime);
@@ -56,6 +58,7 @@ export const slowMotionPlayback = (slowMotion: SlowMotion | undefined): Attachme
     };
     const release = () => {
       stop();
+      video.preservesPitch = true;
       video.removeEventListener('play', start);
       video.removeEventListener('pause', stop);
       video.removeEventListener('ratechange', onRateChange);
