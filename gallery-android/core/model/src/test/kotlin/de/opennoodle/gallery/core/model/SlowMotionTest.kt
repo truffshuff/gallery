@@ -16,6 +16,11 @@ class SlowMotionTest {
   }
 
   @Test
+  fun quieterInTheSectionAndQuietestOnTheWay() {
+    for ((time, volume) in listOf(0.0 to 1.0, 1.6 to 0.15, 5.0 to 0.25, 8.4 to 0.15, 10.0 to 1.0)) assertEquals(volume, slow.volumeAt(time), 1e-6)
+  }
+
+  @Test
   fun aShortSectionStillGetsSlow() = assertEquals(0.25, SlowMotion(0.25, 0.1, 0.4).rateAt(0.25), 0.0)
 
   @Test

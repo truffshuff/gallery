@@ -14,12 +14,25 @@ public struct SlowMotion: Hashable, Sendable {
 
   private static let ramp = 0.2
 
+  /// Apple's own volumes, the same at every slow speed.
+  private static let changingVolume = 0.15
+  private static let slowVolume = 0.25
+
   /// The speed at `time`: 1 outside the section, easing in and out at its ends. The web and Android do the same.
-  public func rate(at time: Double) -> Double {
+  public func rate(at time: Double) -> Double { 1 - (1 - rate) * slowness(at: time) }
+
+  /// The share of the volume at `time`: quieter in the section, and quietest while the speed changes.
+  public func volume(at time: Double) -> Double {
+    let slowness = slowness(at: time)
+    return slowness < 0.5
+      ? 1 - (1 - Self.changingVolume) * 2 * slowness
+      : Self.changingVolume + (Self.slowVolume - Self.changingVolume) * (2 * slowness - 1)
+  }
+
+  private func slowness(at time: Double) -> Double {
     let ramp = min(Self.ramp, (end - start) / 3)
     // A trim that cut into the section starts it slow.
     let fromStart = start == 0 ? 1 : (time - start) / ramp
-    let slowness = min(max(min(fromStart, (end - time) / ramp), 0), 1)
-    return 1 - (1 - rate) * slowness
+    return min(max(min(fromStart, (end - time) / ramp), 0), 1)
   }
 }

@@ -91,6 +91,7 @@ private class ExoClip(context: Context, private val source: MediaSource, private
   private val player = ExoPlayer.Builder(context).setHandleAudioBecomingNoisy(true).build()
   private var listener: Clip.Listener? = null
   private var muted = false
+  private var volume = 1f
   private var isPrepared = false
   private var isDetached = false
 
@@ -139,7 +140,10 @@ private class ExoClip(context: Context, private val source: MediaSource, private
 
   private suspend fun follow(slow: SlowMotion) {
     while (true) {
-      val rate = slow.rateAt(player.currentPosition / 1000.0).toFloat()
+      val time = player.currentPosition / 1000.0
+      volume = slow.volumeAt(time).toFloat()
+      turn()
+      val rate = slow.rateAt(time).toFloat()
       val now = player.playbackParameters.speed
       // Each change interrupts the sound a little, so the way there takes a few steps.
       if (abs(rate - now) > STEP || rate != now && (rate == 1f || rate == slow.rate.toFloat())) {
@@ -178,7 +182,12 @@ private class ExoClip(context: Context, private val source: MediaSource, private
   /** Sound takes the system's audio focus and gives it back; a muted clip leaves it alone. */
   private fun focus() {
     player.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), !muted)
-    player.volume = if (muted) 0f else 1f
+    turn()
+  }
+
+  private fun turn() {
+    val now = if (muted) 0f else volume
+    if (player.volume != now) player.volume = now
   }
 
   override val position get() = player.currentPosition.coerceAtLeast(0)

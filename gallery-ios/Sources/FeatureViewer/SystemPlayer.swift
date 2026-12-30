@@ -82,6 +82,8 @@ import UIKit
       MainActor.assumeIsolated {
         guard let self else { return }
         self.onEvent(.at(time.seconds))
+        let volume = Float(slow.volume(at: time.seconds))
+        if self.player.volume != volume { self.player.volume = volume }
         let rate = Float(slow.rate(at: time.seconds))
         // A rate starts a player that is paused.
         if self.player.timeControlStatus != .paused, abs(self.player.rate - rate) > 0.001 { self.player.rate = rate }

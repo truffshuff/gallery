@@ -9,6 +9,13 @@ import Testing
     #expect(abs(slow.rate(at: 8.4) - 0.5625) < 1e-6)
   }
 
+  @Test func quieterInTheSectionAndQuietestOnTheWay() throws {
+    let slow = try #require(SlowMotion(rate: 0.125, start: 1.5, end: 8.5))
+    for (time, volume) in [(0, 1), (1.6, 0.15), (5, 0.25), (8.4, 0.15), (10, 1)] {
+      #expect(abs(slow.volume(at: time) - volume) < 1e-6)
+    }
+  }
+
   @Test func aShortSectionStillGetsSlow() throws {
     let slow = try #require(SlowMotion(rate: 0.25, start: 0.1, end: 0.4))
     #expect(slow.rate(at: 0.25) == 0.25)
