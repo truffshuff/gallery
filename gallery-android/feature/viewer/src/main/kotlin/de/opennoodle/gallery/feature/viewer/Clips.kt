@@ -19,7 +19,6 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 
 /**
  * The moving pictures of a photo: a video, or the moving part of a motion photo. Where they are and with what credentials is the
@@ -144,9 +143,7 @@ private class ExoClip(context: Context, private val source: MediaSource, private
       volume = slow.volumeAt(time).toFloat()
       turn()
       val rate = slow.rateAt(time).toFloat()
-      val now = player.playbackParameters.speed
-      // Each change interrupts the sound a little, so the way there takes a few steps.
-      if (abs(rate - now) > STEP || rate != now && (rate == 1f || rate == slow.rate.toFloat())) {
+      if (rate != player.playbackParameters.speed) {
         // The sound gets deeper with the speed: kept at its pitch, it is garbled this slow.
         player.playbackParameters = PlaybackParameters(rate, rate)
       }
@@ -203,7 +200,6 @@ private class ExoClip(context: Context, private val source: MediaSource, private
   }
 
   private companion object {
-    const val STEP = 0.1f
     const val FRAME_MS = 16L
   }
 }

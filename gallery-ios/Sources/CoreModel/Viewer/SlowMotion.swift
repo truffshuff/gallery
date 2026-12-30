@@ -18,8 +18,9 @@ public struct SlowMotion: Hashable, Sendable {
   private static let changingVolume = 0.15
   private static let slowVolume = 0.25
 
-  /// The speed at `time`: 1 outside the section, easing in and out at its ends. The web and Android do the same.
-  public func rate(at time: Double) -> Double { 1 - (1 - rate) * slowness(at: time) }
+  /// The speed at `time`. It changes at once: AVPlayer stops for a moment at each change, so easing would freeze the
+  /// picture. The web and Android do the same.
+  public func rate(at time: Double) -> Double { slowness(at: time) < 0.5 ? 1 : rate }
 
   /// The share of the volume at `time`: quieter in the section, and quietest while the speed changes.
   public func volume(at time: Double) -> Double {

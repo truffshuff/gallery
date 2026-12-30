@@ -18,9 +18,9 @@ const slownessAt = ({ startTime, endTime }: SlowMotion, time: number) => {
   return Math.min(Math.max(Math.min(fromStart, fromEnd), 0), 1);
 };
 
-/** The speed at `time`: 1 outside the slow section, easing in and out at its ends as Apple's players do. */
+/** The speed at `time`. It changes at once: Safari stops for a moment at each change, so easing would freeze the picture. */
 export const slowMotionRateAt = (slowMotion: SlowMotion, time: number) =>
-  1 - (1 - slowMotion.rate) * slownessAt(slowMotion, time);
+  slownessAt(slowMotion, time) < 0.5 ? 1 : slowMotion.rate;
 
 /** The share of the volume at `time`: quieter in the slow section, and quietest while the speed changes. */
 export const slowMotionVolumeAt = (slowMotion: SlowMotion, time: number) => {
@@ -79,7 +79,7 @@ export const slowMotionPlayback = (slowMotion: SlowMotion | undefined): Attachme
     const update = () => {
       sound.to(slowMotionVolumeAt(slowMotion, video.currentTime));
       const rate = slowMotionRateAt(slowMotion, video.currentTime);
-      if (Math.abs(rate - applied) > 0.01 || (rate !== applied && (rate === 1 || rate === slowMotion.rate))) {
+      if (rate !== applied) {
         applied = rate;
         video.playbackRate = rate;
       }

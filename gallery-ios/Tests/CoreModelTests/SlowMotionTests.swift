@@ -5,8 +5,12 @@ import Testing
   @Test func slowInsideTheSectionOnly() throws {
     let slow = try #require(SlowMotion(rate: 0.125, start: 1.5, end: 8.5))
     #expect([0, 1.5, 5, 8.5, 10].map(slow.rate(at:)) == [1, 1, 0.125, 1, 1])
-    #expect(abs(slow.rate(at: 1.6) - 0.5625) < 1e-6)
-    #expect(abs(slow.rate(at: 8.4) - 0.5625) < 1e-6)
+  }
+
+  @Test func theSpeedChangesAtOnce() throws {
+    let slow = try #require(SlowMotion(rate: 0.125, start: 1.5, end: 8.5))
+    let rates = (0..<1000).map { slow.rate(at: Double($0) / 100) }
+    #expect(zip(rates, rates.dropFirst()).filter { $0 != $1 }.map(\.1) == [0.125, 1])
   }
 
   @Test func quieterInTheSectionAndQuietestOnTheWay() throws {

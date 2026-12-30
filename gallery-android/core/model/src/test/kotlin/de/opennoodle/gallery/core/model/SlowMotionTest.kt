@@ -11,8 +11,12 @@ class SlowMotionTest {
   @Test
   fun slowInsideTheSectionOnly() {
     assertEquals(listOf(1.0, 1.0, 0.125, 1.0, 1.0), listOf(0.0, 1.5, 5.0, 8.5, 10.0).map(slow::rateAt))
-    assertEquals(0.5625, slow.rateAt(1.6), 1e-6)
-    assertEquals(0.5625, slow.rateAt(8.4), 1e-6)
+  }
+
+  @Test
+  fun theSpeedChangesAtOnce() {
+    val rates = List(1000) { slow.rateAt(it / 100.0) }
+    assertEquals(listOf(0.125, 1.0), rates.zipWithNext().filter { (a, b) -> a != b }.map { it.second })
   }
 
   @Test

@@ -36,9 +36,9 @@ describe('slowMotionRateAt', () => {
     expect(slowMotionRateAt(slowMotion, 10)).toBe(1);
   });
 
-  it('eases in and out', () => {
-    expect(slowMotionRateAt(slowMotion, 1.6)).toBeCloseTo(0.5625);
-    expect(slowMotionRateAt(slowMotion, 8.4)).toBeCloseTo(0.5625);
+  it('changes at once, as each change makes Safari stop for a moment', () => {
+    const rates = Array.from({ length: 1000 }, (_, index) => slowMotionRateAt(slowMotion, index / 100));
+    expect(rates.filter((rate, index) => index > 0 && rate !== rates[index - 1])).toEqual([0.125, 1]);
   });
 
   it('reaches the slow speed in a very short section', () => {

@@ -4,8 +4,8 @@ package de.opennoodle.gallery.core.model
 data class SlowMotion(val rate: Double, val start: Double, val end: Double) {
   val isPlayable get() = rate > 0 && rate < 1 && start >= 0 && end > start && end.isFinite()
 
-  /** The speed at [time]: 1 outside the section, easing in and out at its ends. The web and iOS do the same. */
-  fun rateAt(time: Double): Double = 1 - (1 - rate) * slownessAt(time)
+  /** The speed at [time]. It changes at once, as each change interrupts the player. The web and iOS do the same. */
+  fun rateAt(time: Double): Double = if (slownessAt(time) < 0.5) 1.0 else rate
 
   /** The share of the volume at [time]: quieter in the section, and quietest while the speed changes. */
   fun volumeAt(time: Double): Double {
